@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:observer"
+    },
+    "B": {
+      "item": "minecraft:lever"
+    },
+    "C": {
+      "tag": "c:gems/diamond"
+    },
+    "D": {
+      "item": "mmcr:basic_casing"
+    },
+    "E": {
+      "tag": "c:gems/amethyst"
+    },
+    "F": {
+      "tag": "c:ingots/gold"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "CDC",
+    "EFE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:factory_controller"
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "type": "mmcr:machine_recipe",
+  "recipe_pool": "mmcr:alloy_furnace",
+  "tick_time": 20,
+  "requirements": []
+}

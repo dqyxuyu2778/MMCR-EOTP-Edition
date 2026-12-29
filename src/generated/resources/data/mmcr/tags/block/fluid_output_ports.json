@@ -1,0 +1,47 @@
+{
+  "values": [
+    "mmcr:fluid_output_hatch_tiny",
+    "mmcr:fluid_output_hatch_small",
+    "mmcr:fluid_output_hatch",
+    "mmcr:fluid_output_hatch_reinforced",
+    "mmcr:fluid_output_hatch_big",
+    "mmcr:fluid_output_hatch_huge",
+    "mmcr:fluid_output_hatch_ludicrous",
+    "mmcr:fluid_output_hatch_vacuum",
+    "mmcr:extended_fluid_output_hatch_basic",
+    "mmcr:extended_fluid_output_hatch_advanced",
+    "mmcr:extended_fluid_output_hatch_reinforced",
+    "mmcr:extended_fluid_output_hatch_ultimate",
+    "mmcr:combined_output_basic",
+    "mmcr:combined_output_advanced",
+    "mmcr:combined_output_reinforced",
+    "mmcr:combined_output_ultimate",
+    "mmcr:extended_combined_output_advanced",
+    "mmcr:extended_combined_output_reinforced",
+    "mmcr:extended_combined_output_ultimate",
+    {
+      "id": "mmcr:ae2_me_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_async_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_pattern_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_oversize_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_pattern_interface",
+      "required": false
+    }
+  ]
+}

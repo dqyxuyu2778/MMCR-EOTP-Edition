@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:upgrade_bus_elite"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    },
+    "has_upgrade_bus_elite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:upgrade_bus_elite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_upgrade_bus_elite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:upgrade_bus_elite"
+    ]
+  }
+}

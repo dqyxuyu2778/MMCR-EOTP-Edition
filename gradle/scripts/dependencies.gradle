@@ -1,0 +1,19 @@
+def newCore = file(providers.gradleProperty('coreJar').getOrElse('../EOTP-Core-Public/build/libs/EOTP_core-0.0.270-dev-code.jar'))
+dependencies {
+    implementation("net.neoforged:neoforge:" + neo_version)
+    compileOnly files(newCore)
+}
+tasks.register('verifyEditionClasspath') {
+    inputs.file(newCore)
+    doLast {
+        new java.util.zip.ZipFile(newCore).withCloseable { z ->
+            if (z.getEntry('dev/eotp/core/optical/LensBeam.class') == null ||
+                    !z.getInputStream(z.getEntry('META-INF/neoforge.mods.toml')).getText('UTF-8').contains('0.0.270-dev'))
+                throw new GradleException('Build independent Core 0.0.270-dev first.')
+            if (z.entries().any { it.name.startsWith('dev/mmcrextra/') || it.name.startsWith('cn/howxu/mmcr/') })
+                throw new GradleException('No split packages or old MMCR JARs are permitted')
+        }
+    }
+}
+
+tasks.named('compileJava') { dependsOn 'verifyEditionClasspath' }

@@ -1,0 +1,16 @@
+{
+  "parent": "mmcr:block/basic_casing",
+  "children": {
+    "base": {
+      "parent": "mmcr:block/basic_casing"
+    },
+    "decoration": {
+      "parent": "mmcr:block/decoration/gearbox"
+    }
+  },
+  "item_render_order": [
+    "base",
+    "decoration"
+  ],
+  "loader": "neoforge:composite"
+}

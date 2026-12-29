@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_combined_input_ultimate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:combined_input_ultimate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:combined_input_ultimate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_combined_input_ultimate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:combined_input_ultimate"
+    ]
+  }
+}

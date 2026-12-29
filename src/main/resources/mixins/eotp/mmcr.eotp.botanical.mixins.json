@@ -1,0 +1,13 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.eotp.edition.botanical.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "BotanicalGateMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "plugin": "dev.mmcrextra.OptionalMixins"
+}

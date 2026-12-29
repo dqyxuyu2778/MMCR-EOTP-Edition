@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mmcr:item_input_bus_huge"
+    },
+    {
+      "item": "mmcr:fluid_input_hatch_ludicrous"
+    },
+    {
+      "item": "mmcr:basic_casing"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:combined_input_basic"
+  }
+}

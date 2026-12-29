@@ -1,0 +1,52 @@
+import java.security.MessageDigest
+// SHA-locked compile API set. No mod dependency is nested in this jar.
+def devDir = file(providers.gradleProperty('apiDir').getOrElse('libs/api'))
+def apiList = new groovy.json.JsonSlurper().parse(file('gradle/public-libraries.json'))
+def selected = { kind -> apiList.findAll { k,v -> (v.kind == 'test') == kind }.keySet().sort().collect { new File(devDir,it) } }
+def libraries = selected(false)
+def unitLibraries = selected(true)
+
+def dragonApi = file(providers.gradleProperty('iceAndFireJar').getOrElse('libs/iceandfire-eotp.jar'))
+tasks.register('verifyPublicInputs') {
+    inputs.file('gradle/public-libraries.json')
+    inputs.files(libraries, unitLibraries, dragonApi)
+    doLast {
+        if (!dragonApi.isFile()) throw new GradleException('Build the public IceAndFire-CE fork and set -PiceAndFireJar (see BUILDING.md).')
+        new java.util.zip.ZipFile(dragonApi).withCloseable { z ->
+            if (!z.getEntry('com/iafenvoy/iceandfire/api/DragonBreathReceiver.class'))
+                throw new GradleException('The Ice and Fire API is missing DragonBreathReceiver.')
+        }
+        apiList.each { name, entry ->
+            def artifact = new File(devDir, name)
+            def digest = MessageDigest.getInstance('SHA-256')
+            artifact.withInputStream { stream ->
+                byte[] buffer = new byte[65536]
+                int read
+                while ((read = stream.read(buffer)) >= 0) digest.update(buffer, 0, read)
+            }
+            if (digest.digest().encodeHex().toString() != entry.sha256)
+                throw new GradleException("Missing or changed compile API: " + name)
+        }
+    }
+}
+dependencies {
+    compileOnly files(libraries)
+    testImplementation files(unitLibraries)
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.11.4'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher:1.11.4'
+    compileOnly files(dragonApi)
+}
+
+
+tasks.named('compileJava') { dependsOn 'verifyPublicInputs' }
+configurations {
+    testCompileOnly.extendsFrom compileOnly
+    testRuntimeOnly.extendsFrom compileOnly
+}
+tasks.withType(JavaCompile).configureEach { options.compilerArgs.add('-proc:none') }
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    maxParallelForks = 1
+    maxHeapSize = '1750m'
+    jvmArgs '-XX:ActiveProcessorCount=3', '-Dfile.encoding=UTF-8'
+}

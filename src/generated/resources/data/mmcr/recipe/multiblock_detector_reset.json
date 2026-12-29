@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mmcr:multiblock_detector"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:multiblock_detector"
+  }
+}

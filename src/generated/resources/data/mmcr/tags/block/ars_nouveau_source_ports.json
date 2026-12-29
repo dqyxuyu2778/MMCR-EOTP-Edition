@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "mmcr:ars_source_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ars_source_output_interface",
+      "required": false
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "mmcr:heat_output_hatch",
+      "required": false
+    }
+  ]
+}

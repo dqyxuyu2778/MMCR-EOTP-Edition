@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:cauldron"
+    },
+    "B": {
+      "item": "mmcr:basic_casing"
+    },
+    "C": {
+      "item": "mmcr:fluid_output_hatch_vacuum"
+    },
+    "D": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "pattern": [
+    "DBD",
+    "BCB",
+    " A "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:extended_fluid_output_hatch_basic"
+  }
+}

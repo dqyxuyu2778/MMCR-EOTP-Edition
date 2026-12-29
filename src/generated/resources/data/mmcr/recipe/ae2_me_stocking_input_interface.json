@@ -1,0 +1,22 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mmcr:ae2_me_input_interface"
+    },
+    {
+      "item": "ae2:storage_bus"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:ae2_me_stocking_input_interface"
+  }
+}

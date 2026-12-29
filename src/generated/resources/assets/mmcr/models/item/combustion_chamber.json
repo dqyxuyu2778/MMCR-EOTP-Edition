@@ -1,0 +1,16 @@
+{
+  "parent": "mmcr:block/basic_casing",
+  "children": {
+    "base": {
+      "parent": "mmcr:block/basic_casing"
+    },
+    "decoration": {
+      "parent": "mmcr:block/decoration/combustion_chamber"
+    }
+  },
+  "item_render_order": [
+    "base",
+    "decoration"
+  ],
+  "loader": "neoforge:composite"
+}

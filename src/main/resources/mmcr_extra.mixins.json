@@ -1,0 +1,22 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "dev.mmcrextra.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "cei.InfuserBlockEntityMixin",
+    "cei.InfusingRecipeMixin",
+    "CoreInventoryFilterAccessor",
+    "CorePatternEssentiaSupportMixin",
+    "RevivedPortalPoolsMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "client": [
+    "cei.InfusingCategoryMixin",
+    "CoreNativeUpgradePanelMixin",
+    "ExtraSlotPositionAccessor"
+  ],
+  "plugin": "dev.mmcrextra.OptionalMixins"
+}

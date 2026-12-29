@@ -1,0 +1,6 @@
+{
+  "values": [
+    "mmcr:multiblock_detector",
+    "mmcr:thread_disperser"
+  ]
+}

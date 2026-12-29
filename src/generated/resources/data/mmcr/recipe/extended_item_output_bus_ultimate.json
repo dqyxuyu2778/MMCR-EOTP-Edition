@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:chests"
+    },
+    "B": {
+      "item": "mmcr:basic_casing"
+    },
+    "C": {
+      "item": "mmcr:extended_item_output_bus_reinforced"
+    },
+    "D": {
+      "item": "minecraft:anvil"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "BCB",
+    " D "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:extended_item_output_bus_ultimate"
+  }
+}

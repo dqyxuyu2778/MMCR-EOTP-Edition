@@ -1,0 +1,123 @@
+package cn.howxu.mmcr.api.recipe;
+
+import cn.howxu.mmcr.api.recipe.requirement.RecipeItemInput;
+
+import cn.howxu.mmcr.api.recipe.modifier.RecipeModifier;
+import cn.howxu.mmcr.api.recipe.requirement.StructureCondition;
+import cn.howxu.mmcr.api.recipe.requirement.EnvironmentCondition;
+import cn.howxu.mmcr.api.recipe.requirement.MachineRequirement;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.item.Item;
+
+import java.util.Collection;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.Collections;
+import java.util.concurrent.atomic.AtomicInteger;
+
+/**
+ * Immutable conservative lookup index for machine recipe input items.
+ *
+ * @author howxu <dev@howxu.cn>
+ */
+public final class RecipeCandidateIndex {
+
+    private static final RecipeCandidateIndex EMPTY = new RecipeCandidateIndex(Map.of(), Set.of(), List.of());
+    private static final AtomicInteger BUILD_COUNT_FOR_TESTING = new AtomicInteger();
+
+    private final Map<Item, Set<MachineRecipe>> exactItemCandidates;
+    private final Set<MachineRecipe> fallbackCandidates;
+    private final List<MachineRecipe> allCandidates;
+
+    private RecipeCandidateIndex(Map<Item, Set<MachineRecipe>> exactItemCandidates,
+                                 Set<MachineRecipe> fallbackCandidates,
+                                 List<MachineRecipe> allCandidates) {
+        this.exactItemCandidates = exactItemCandidates;
+        this.fallbackCandidates = fallbackCandidates;
+        this.allCandidates = allCandidates;
+    }
+
+    public static RecipeCandidateIndex empty() {
+        return EMPTY;
+    }
+
+    public static RecipeCandidateIndex build(ResourceLocation recipePoolId, List<MachineRecipe> recipes) {
+        BUILD_COUNT_FOR_TESTING.incrementAndGet();
+        if (recipes == null || recipes.isEmpty()) return EMPTY;
+
+        Map<Item, Set<MachineRecipe>> exactItemCandidates = new LinkedHashMap<>();
+        Set<MachineRecipe> fallbackCandidates = new LinkedHashSet<>();
+        List<MachineRecipe> allCandidates = List.copyOf(recipes);
+        for (MachineRecipe recipe : allCandidates) {
+            if (recipe == null || recipePoolId == null || !recipePoolId.equals(recipe.recipePoolId())) {
+                throw new IllegalArgumentException("All recipes in a candidate index must use one recipe pool");
+            }
+            Set<Item> requiredItems;
+            try {
+                requiredItems = exactInputItems(recipe);
+            } catch (RuntimeException exception) {
+                throw new MachineRecipeJson.RecipeJsonException(recipe.id(), "requirements",
+                        "Candidate index could not inspect recipe requirements", exception);
+            }
+            if (requiredItems == null) {
+                fallbackCandidates.add(recipe);
+                continue;
+            }
+            for (Item item : requiredItems) {
+                exactItemCandidates.computeIfAbsent(item, ignored -> new LinkedHashSet<>()).add(recipe);
+            }
+        }
+
+        Map<Item, Set<MachineRecipe>> immutableCandidates = new LinkedHashMap<>();
+        exactItemCandidates.forEach((item, candidates) -> immutableCandidates.put(item, orderedSet(candidates)));
+        return new RecipeCandidateIndex(Map.copyOf(immutableCandidates), orderedSet(fallbackCandidates), allCandidates);
+    }
+
+    public List<MachineRecipe> candidates(Collection<Item> items) {
+        if (allCandidates.isEmpty()) return allCandidates;
+        if (items == null) return allCandidates;
+        Set<MachineRecipe> matching = new LinkedHashSet<>(fallbackCandidates);
+        for (Item item : items) {
+            matching.addAll(exactItemCandidates.getOrDefault(item, Set.of()));
+        }
+        if (matching.size() == allCandidates.size()) return allCandidates;
+        return allCandidates.stream().filter(matching::contains).toList();
+    }
+
+    /** An all-fallback index cannot narrow the search, regardless of current inventory contents. */
+    public boolean hasExactItemCandidates() { return !exactItemCandidates.isEmpty(); }
+
+    public List<MachineRecipe> allCandidates() {
+        return allCandidates;
+    }
+
+    public static void resetBuildCountForTesting() {
+        BUILD_COUNT_FOR_TESTING.set(0);
+    }
+
+    public static int buildCountForTesting() {
+        return BUILD_COUNT_FOR_TESTING.get();
+    }
+
+    private static Set<Item> exactInputItems(MachineRecipe recipe) {
+        Set<Item> requiredItems = new LinkedHashSet<>();
+        for (MachineRequirement requirement : recipe.requirements()) {
+            if (requirement instanceof StructureCondition || requirement instanceof EnvironmentCondition) continue;
+            if (!requirement.tags().isEmpty()) return null;
+            if (requirement.io() != RecipeModifier.IOType.INPUT) {
+                continue;
+            }
+            var item = requirement instanceof RecipeItemInput input ? input.exactIndexItem() : null;
+            if (item == null) return null;
+            requiredItems.add(item);
+        }
+        return requiredItems.isEmpty() ? null : requiredItems;
+    }
+
+    private static <T> Set<T> orderedSet(Set<T> values) {
+        return Collections.unmodifiableSet(new LinkedHashSet<>(values));
+    }
+}

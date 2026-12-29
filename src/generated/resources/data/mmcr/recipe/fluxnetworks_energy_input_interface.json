@@ -1,0 +1,25 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "fluxnetworks"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "fluxnetworks:flux_point"
+    },
+    {
+      "item": "mmcr:basic_casing"
+    },
+    {
+      "item": "mmcr:modularium"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:fluxnetworks_energy_input_interface"
+  }
+}

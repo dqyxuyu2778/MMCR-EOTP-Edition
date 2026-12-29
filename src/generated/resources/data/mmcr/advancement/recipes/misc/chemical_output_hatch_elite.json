@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_chemical_output_hatch_elite": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:chemical_output_hatch_elite"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:chemical_output_hatch_elite"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_chemical_output_hatch_elite"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:chemical_output_hatch_elite"
+    ]
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_smart_interface": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:smart_interface"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:smart_interface"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_smart_interface"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:smart_interface"
+    ]
+  }
+}

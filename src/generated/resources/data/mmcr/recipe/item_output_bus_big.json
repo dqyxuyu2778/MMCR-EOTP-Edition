@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:chests"
+    },
+    "B": {
+      "item": "mmcr:modularium"
+    },
+    "C": {
+      "item": "mmcr:item_output_bus_reinforced"
+    },
+    "D": {
+      "item": "minecraft:hopper"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "BCB",
+    " D "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:item_output_bus_big"
+  }
+}

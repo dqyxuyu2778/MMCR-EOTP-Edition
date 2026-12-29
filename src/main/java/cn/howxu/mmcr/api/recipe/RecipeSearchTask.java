@@ -1,0 +1,296 @@
+package cn.howxu.mmcr.api.recipe;
+
+import cn.howxu.mmcr.MMCR;
+import cn.howxu.mmcr.internal.recipe.RequirementPlanner;
+import cn.howxu.mmcr.api.capability.CapabilitySnapshot;
+import cn.howxu.mmcr.api.capability.MachineCapability;
+import cn.howxu.mmcr.api.capability.facet.RecipeEnergyPrefetchFacet;
+import cn.howxu.mmcr.api.capability.plan.CraftingPlan;
+import cn.howxu.mmcr.api.capability.plan.PlanningResult;
+import cn.howxu.mmcr.api.capability.status.BuiltinFailureReasons;
+import cn.howxu.mmcr.api.capability.status.ExecutionStatus;
+import cn.howxu.mmcr.api.capability.status.FailureOccurrence;
+import cn.howxu.mmcr.api.capability.status.FailurePhase;
+import cn.howxu.mmcr.api.capability.status.FailureReason;
+import cn.howxu.mmcr.api.capability.status.FailureReport;
+import cn.howxu.mmcr.api.capability.status.StatusSeverity;
+import cn.howxu.mmcr.api.machine.MachineRegistry;
+import cn.howxu.mmcr.api.machine.modifier.MachineModifier;
+import cn.howxu.mmcr.api.recipe.modifier.RecipeModifier;
+import cn.howxu.mmcr.api.recipe.requirement.StructureCondition;
+import cn.howxu.mmcr.api.recipe.requirement.MachineRequirement;
+import cn.howxu.mmcr.internal.runtime.ControllerRuntimeSnapshot;
+import net.minecraft.resources.ResourceLocation;
+import org.jetbrains.annotations.Nullable;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
+
+/**
+ * Searches published controller state with the current execution capabilities and returns a recipe handle.
+ *
+ * @author howxu <dev@howxu.cn>
+ */
+public final class RecipeSearchTask {
+    private final ControllerRuntimeSnapshot snapshot;
+    private final ResourceLocation machineId;
+    private final long structureVersion;
+    private final long maxParallelism;
+    private final List<MachineRecipe> candidates;
+    private final CapabilitySnapshot capabilities;
+    private final List<RecipeModifier> modifiers;
+    private final @Nullable List<PlanningValue> planningValues;
+
+    public RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId, long structureVersion,
+                            long maxParallelism, List<MachineRecipe> candidates, CapabilitySnapshot capabilities) {
+        this(snapshot, machineId, MachineRegistry.recipePoolForMachine(machineId), structureVersion,
+                maxParallelism, candidates, capabilities, flattenModifiers(snapshot));
+    }
+
+    public RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId, ResourceLocation recipePoolId,
+                            long structureVersion, long maxParallelism, List<MachineRecipe> candidates,
+                            CapabilitySnapshot capabilities) {
+        this(snapshot, machineId, recipePoolId, structureVersion, maxParallelism, candidates, capabilities, flattenModifiers(snapshot));
+    }
+
+    public RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId, long structureVersion,
+                            long maxParallelism, List<MachineRecipe> candidates, CapabilitySnapshot capabilities,
+                            List<RecipeModifier> modifiers) {
+        this(snapshot, machineId, MachineRegistry.recipePoolForMachine(machineId), structureVersion,
+                maxParallelism, candidates, capabilities, modifiers);
+    }
+
+    public RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId, ResourceLocation recipePoolId,
+                            long structureVersion, long maxParallelism, List<MachineRecipe> candidates,
+                            CapabilitySnapshot capabilities, List<RecipeModifier> modifiers) {
+        this(snapshot, machineId, structureVersion, maxParallelism, RecipeRegistry.orderedCandidatesForPool(recipePoolId, candidates),
+                capabilities, modifiers, null);
+    }
+
+    public RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId, long structureVersion,
+                            long maxParallelism, List<MachineRecipe> candidates, List<MachineCapability> capabilities) {
+        this(snapshot, machineId, MachineRegistry.recipePoolForMachine(machineId), structureVersion,
+                maxParallelism, candidates, capabilities);
+    }
+
+    public RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId, ResourceLocation recipePoolId,
+                            long structureVersion, long maxParallelism, List<MachineRecipe> candidates, List<MachineCapability> capabilities) {
+        this(snapshot, machineId, recipePoolId, structureVersion, maxParallelism, candidates,
+                new CapabilitySnapshot(capabilities == null ? List.of() : capabilities));
+    }
+
+    public RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId, long structureVersion,
+                            long maxParallelism, List<MachineRecipe> orderedCandidates, List<MachineCapability> capabilities,
+                            List<RecipeModifier> modifiers) {
+        this(snapshot, machineId, MachineRegistry.recipePoolForMachine(machineId), structureVersion,
+                maxParallelism, orderedCandidates, capabilities, modifiers);
+    }
+
+    public RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId, ResourceLocation recipePoolId,
+                            long structureVersion, long maxParallelism, List<MachineRecipe> orderedCandidates, List<MachineCapability> capabilities,
+                            List<RecipeModifier> modifiers) {
+        this(snapshot, machineId, structureVersion, maxParallelism, poolCandidates(recipePoolId, orderedCandidates),
+                new CapabilitySnapshot(capabilities == null ? List.of() : capabilities), modifiers, null);
+    }
+
+    private RecipeSearchTask(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId,
+                             long structureVersion, long maxParallelism, List<MachineRecipe> orderedCandidates, CapabilitySnapshot capabilities,
+                             List<RecipeModifier> modifiers, @Nullable List<PlanningValue> planningValues) {
+        if (snapshot == null || machineId == null) throw new IllegalArgumentException("snapshot and machineId are required");
+        this.snapshot = snapshot;
+        this.machineId = machineId;
+        this.structureVersion = structureVersion;
+        this.maxParallelism = Math.max(1L, maxParallelism);
+        this.candidates = orderedCandidates;
+        this.capabilities = capabilities;
+        this.modifiers = List.copyOf(modifiers == null ? List.of() : modifiers);
+        this.planningValues = planningValues == null ? null : List.copyOf(planningValues);
+    }
+
+    /** Creates a worker-safe search task from immutable candidate planning values. */
+    public static RecipeSearchTask forPlanningValues(ControllerRuntimeSnapshot snapshot, ResourceLocation machineId,
+                                                       long structureVersion, long maxParallelism,
+                                                       List<MachineRecipe> candidates,
+                                                       List<PlanningValue> planningValues) {
+        return new RecipeSearchTask(snapshot, machineId, structureVersion, maxParallelism,
+                List.copyOf(candidates == null ? List.of() : candidates), new CapabilitySnapshot(List.of()), List.of(), planningValues);
+    }
+
+    public RecipeSearchResult compute() {
+        return compute(null);
+    }
+
+    /** Associates live prefetch hints with the searching runtime; worker captures have no live facets. */
+    public RecipeSearchResult compute(@Nullable Object prefetchOwner) {
+        List<RecipeEnergyPrefetchFacet> facets = prefetchOwner == null ? List.of() : capabilities.capabilities().stream()
+                .map(capability -> capability.facet(RecipeEnergyPrefetchFacet.class).orElse(null))
+                .filter(Objects::nonNull).distinct().toList();
+        for (RecipeEnergyPrefetchFacet facet : facets) facet.onRecipeSearchStarted(prefetchOwner);
+        boolean found = true; // An exception does not establish that the machine is idle.
+        try {
+            RecipeSearchResult result = computeCandidates(prefetchOwner, facets);
+            found = result.success();
+            return result;
+        } finally {
+            for (RecipeEnergyPrefetchFacet facet : facets) facet.onRecipeSearchFinished(prefetchOwner, found);
+        }
+    }
+
+    private RecipeSearchResult computeCandidates(@Nullable Object prefetchOwner, List<RecipeEnergyPrefetchFacet> facets) {
+        FailureReport failureReport = FailureReport.forRecipeSearch();
+        List<MachineRecipe> ordered = candidates;
+
+        for (int recipeIndex = 0; recipeIndex < ordered.size(); recipeIndex++) {
+            MachineRecipe recipe = ordered.get(recipeIndex);
+            if (!snapshot.moduleConnectionStatus().canRunRecipe(recipe.requiredHostIds())) {
+                ExecutionStatus moduleFailure = moduleFailure(recipe);
+                failureReport = failureReport.plus(moduleFailure, validity(moduleFailure));
+                continue;
+            }
+            ExecutionStatus preflight = planningValues == null ? preflightFailure(recipe) : null;
+            if (preflight != null) {
+                failureReport = failureReport.plus(preflight, 1.0F);
+                continue;
+            }
+            for (RecipeEnergyPrefetchFacet facet : facets) {
+                facet.onRecipeSearchCandidate(prefetchOwner, true);
+            }
+            PlanningResult result = planStart(recipe);
+            if (!result.successful()) {
+                ExecutionStatus failure = withSearchTrace(recipe, result);
+                if (failure != null) failureReport = failureReport.plus(failure, validity(result));
+                continue;
+            }
+            return RecipeSearchResult.success(recipe, machineId, structureVersion,
+                    snapshot.capabilityVersion(), snapshot.modifierVersion(), result, false);
+        }
+        return RecipeSearchResult.failure(machineId, structureVersion,
+                snapshot.capabilityVersion(), snapshot.modifierVersion(), failureReport,
+                primaryValidity(failureReport));
+    }
+
+    private PlanningResult planStart(MachineRecipe recipe) {
+        if (planningValues != null) {
+            PlanningValue value = planningValues.stream()
+                    .filter(candidate -> candidate.recipeId().equals(recipe.id())).findFirst().orElse(null);
+            if (value == null || !value.successful()) {
+                FailureReason reason = value == null ? BuiltinFailureReasons.RECIPE_SEARCH : value.failureReason();
+                Integer failureIndex = value == null ? null : value.failureRequirementIndex();
+                FailureOccurrence occurrence = FailureOccurrence.at(reason, MMCR.id("crafting_runtime"),
+                        FailurePhase.RECIPE_SEARCH, recipe.id(), failureIndex, Map.of());
+                return new PlanningResult(null, ExecutionStatus.blocked(MMCR.id("crafting_runtime"),
+                        MMCR.id("crafting_runtime"), occurrence), List.of(), failureIndex);
+            }
+            return new PlanningResult(new CraftingPlan(List.of(), maxParallelism, Map.of()), null);
+        }
+        CraftingContext context = borrowContext(recipe);
+        try {
+            return context.planStartResult(recipe, maxParallelism);
+        } finally {
+            CraftingContextPool.global().returnContext(recipe.id(), context);
+        }
+    }
+
+    private CraftingContext borrowContext(MachineRecipe recipe) {
+        return CraftingContextPool.global().borrow(recipe.id(), capabilities, modifiers);
+    }
+
+    private static ExecutionStatus moduleFailure(MachineRecipe recipe) {
+        FailureOccurrence occurrence = FailureOccurrence.at(BuiltinFailureReasons.MODULE_CONNECTION,
+                MMCR.id("crafting_runtime"), FailurePhase.RECIPE_SEARCH, recipe.id(), null, Map.of());
+        return ExecutionStatus.blocked(MMCR.id("crafting_runtime"), MMCR.id("crafting_runtime"), occurrence);
+    }
+
+    private static @Nullable ExecutionStatus withSearchTrace(MachineRecipe recipe, PlanningResult result) {
+        ExecutionStatus failure = result.failure();
+        if (failure == null) return null;
+        FailureOccurrence occurrence = failure.failure();
+        if (occurrence == null) {
+            occurrence = FailureOccurrence.at(failure.reason(), failure.source(), FailurePhase.UNKNOWN,
+                    recipe.id(), result.failureRequirementIndex(), failure.details());
+        }
+        occurrence = occurrence.append(MMCR.id("crafting_runtime"), FailurePhase.RECIPE_SEARCH,
+                recipe.id(), result.failureRequirementIndex());
+        return new ExecutionStatus(failure.id(), failure.severity(), failure.source(), occurrence);
+    }
+
+    private @Nullable ExecutionStatus preflightFailure(MachineRecipe recipe) {
+        for (var requirement : recipe.requirements()) {
+            if (!(requirement instanceof StructureCondition condition) || condition.preflightPhase() == null) continue;
+            var failure = condition.checkStructure(snapshot);
+            if (failure == null) continue;
+            var source = MMCR.id("crafting_runtime");
+            var occurrence = FailureOccurrence.at(failure, source, condition.preflightPhase(), recipe.id(), null,
+                    condition.failureDetails(snapshot));
+            return ExecutionStatus.blocked(source, source, occurrence);
+        }
+        return null;
+    }
+
+    private static List<MachineRecipe> poolCandidates(@Nullable ResourceLocation recipePoolId,
+                                                       List<MachineRecipe> candidates) {
+        if (recipePoolId == null || candidates == null || candidates.isEmpty()) return List.of();
+        return candidates.stream().filter(recipe -> recipe != null
+                && recipePoolId.equals(recipe.recipePoolId())).toList();
+    }
+
+    private static List<RecipeModifier> flattenModifiers(ControllerRuntimeSnapshot snapshot) {
+        return snapshot == null ? List.of()
+                : MachineModifier.recipeModifiers(snapshot.foundModifiers().values().stream()
+                        .flatMap(List::stream).toList());
+    }
+
+    private static float validity(@Nullable ExecutionStatus failure) {
+        if (failure == null) return 0.0F;
+        return failure.severity() == StatusSeverity.BLOCKED ? 0.5F : 0.1F;
+    }
+
+    private static float validity(PlanningResult result) {
+        if (result == null) return 0.0F;
+        int completedRequirements = result.failureRequirementIndex() == null ? 0 : result.failureRequirementIndex();
+        return completedRequirements + validity(result.failure());
+    }
+
+    private static float primaryValidity(FailureReport report) {
+        ExecutionStatus primary = report.primary();
+        if (primary == null) return 0.0F;
+        for (FailureReport.Candidate candidate : report.candidates()) {
+            if (candidate.status() == primary) return candidate.validity();
+        }
+        return 0.0F;
+    }
+
+    /** Immutable worker result for one candidate's captured capability planning. */
+    public record PlanningValue(ResourceLocation recipeId, boolean successful, boolean requiresMainThread,
+                                @Nullable FailureReason failureReason, @Nullable Integer failureRequirementIndex,
+                                boolean inputInsufficientWithFeasibleOutputs) {
+        public PlanningValue {
+            if (recipeId == null) throw new IllegalArgumentException("recipeId must not be null");
+            if (successful && failureReason != null) {
+                throw new IllegalArgumentException("successful planning values must not have a failure reason");
+            }
+            if (!successful && failureReason == null) {
+                throw new IllegalArgumentException("failed planning values require a failure reason");
+            }
+            if (successful && inputInsufficientWithFeasibleOutputs) {
+                throw new IllegalArgumentException("successful planning values cannot have pending input conflicts");
+            }
+        }
+
+        public static PlanningValue success(ResourceLocation recipeId) {
+            return new PlanningValue(recipeId, true, false, null, null, false);
+        }
+
+        public static PlanningValue mainThread(ResourceLocation recipeId) {
+            return new PlanningValue(recipeId, true, true, null, null, false);
+        }
+
+        public static PlanningValue failure(ResourceLocation recipeId, FailureReason reason, int requirementIndex,
+                                            boolean inputInsufficientWithFeasibleOutputs) {
+            return new PlanningValue(recipeId, false, false, reason, requirementIndex,
+                    inputInsufficientWithFeasibleOutputs);
+        }
+    }
+}

@@ -1,0 +1,30 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:gems/amethyst"
+    },
+    "B": {
+      "item": "minecraft:repeater"
+    },
+    "C": {
+      "item": "minecraft:diamond"
+    },
+    "E": {
+      "item": "minecraft:tripwire_hook"
+    },
+    "F": {
+      "item": "mmcr:basic_casing"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "EFE",
+    "CBC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:module_bridge"
+  }
+}

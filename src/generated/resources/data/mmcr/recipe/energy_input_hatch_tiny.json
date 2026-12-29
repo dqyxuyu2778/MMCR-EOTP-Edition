@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:dusts/redstone"
+    },
+    "B": {
+      "item": "mmcr:basic_casing"
+    },
+    "C": {
+      "item": "minecraft:repeater"
+    },
+    "D": {
+      "tag": "c:storage_blocks/redstone"
+    }
+  },
+  "pattern": [
+    " A ",
+    "ABA",
+    "CDC"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:energy_input_hatch_tiny"
+  }
+}

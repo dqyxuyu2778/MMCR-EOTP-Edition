@@ -1,0 +1,10 @@
+{
+  "type": "minecraft:stonecutting",
+  "ingredient": {
+    "item": "mmcr:basic_casing"
+  },
+  "result": {
+    "count": 1,
+    "id": "mmcr:gearbox"
+  }
+}

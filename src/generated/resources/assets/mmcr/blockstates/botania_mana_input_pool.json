@@ -1,0 +1,7 @@
+{
+  "variants": {
+    "": {
+      "model": "mmcr:block/mana_pool_input"
+    }
+  }
+}

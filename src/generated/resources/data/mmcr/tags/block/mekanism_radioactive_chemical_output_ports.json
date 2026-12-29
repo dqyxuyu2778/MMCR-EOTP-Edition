@@ -1,0 +1,32 @@
+{
+  "values": [
+    {
+      "id": "mmcr:ae2_me_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_async_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_pattern_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_oversize_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_pattern_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:radioactive_chemical_output_hatch",
+      "required": false
+    }
+  ]
+}

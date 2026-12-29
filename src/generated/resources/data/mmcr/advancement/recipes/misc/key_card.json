@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_key_card": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:key_card"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:key_card"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_key_card"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:key_card"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "mmcr:pneumaticcraft_air_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:pneumaticcraft_air_output_interface",
+      "required": false
+    }
+  ]
+}

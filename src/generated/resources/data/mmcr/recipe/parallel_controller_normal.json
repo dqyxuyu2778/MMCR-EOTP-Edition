@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:gems/diamond"
+    },
+    "B": {
+      "item": "mmcr:modularium"
+    },
+    "C": {
+      "tag": "c:ingots/netherite"
+    },
+    "D": {
+      "item": "mmcr:basic_casing"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "CDC",
+    "ABA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:parallel_controller_normal"
+  }
+}

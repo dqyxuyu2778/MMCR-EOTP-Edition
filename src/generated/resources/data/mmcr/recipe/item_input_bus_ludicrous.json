@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:hopper"
+    },
+    "B": {
+      "item": "mmcr:modularium"
+    },
+    "C": {
+      "item": "mmcr:item_input_bus_huge"
+    },
+    "D": {
+      "tag": "c:chests"
+    }
+  },
+  "pattern": [
+    " A ",
+    "BCB",
+    "DBD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:item_input_bus_ludicrous"
+  }
+}

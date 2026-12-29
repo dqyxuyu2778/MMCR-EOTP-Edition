@@ -1,0 +1,27 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mmcr:chemical_input_hatch_ultimate"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "mmcr:blocks/chemical_input_hatch_ultimate"
+}

@@ -1,0 +1,33 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "mmcr:basic_casing"
+    },
+    "B": {
+      "tag": "c:gems/diamond"
+    },
+    "C": {
+      "tag": "minecraft:bookshelf_books"
+    },
+    "D": {
+      "item": "mmcr:modularium"
+    },
+    "E": {
+      "item": "minecraft:comparator"
+    },
+    "F": {
+      "item": "minecraft:observer"
+    }
+  },
+  "pattern": [
+    "DBD",
+    "FAC",
+    "EBE"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:smart_interface"
+  }
+}

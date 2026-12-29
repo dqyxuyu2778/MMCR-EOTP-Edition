@@ -1,0 +1,9 @@
+{
+  "values": [
+    "mmcr:basic_casing",
+    "mmcr:gearbox",
+    "mmcr:air_intake",
+    "mmcr:combustion_chamber",
+    "mmcr:vent"
+  ]
+}

@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:dusts/redstone"
+    },
+    "B": {
+      "item": "minecraft:repeater"
+    },
+    "C": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "D": {
+      "item": "mmcr:extended_energy_output_hatch_reinforced"
+    }
+  },
+  "pattern": [
+    "ACA",
+    "CDC",
+    "ABA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:extended_energy_output_hatch_ultimate"
+  }
+}

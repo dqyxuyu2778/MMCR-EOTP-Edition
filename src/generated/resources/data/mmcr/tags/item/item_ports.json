@@ -1,0 +1,88 @@
+{
+  "values": [
+    "mmcr:item_input_bus_tiny",
+    "mmcr:item_input_bus_small",
+    "mmcr:item_input_bus",
+    "mmcr:item_input_bus_reinforced",
+    "mmcr:item_input_bus_big",
+    "mmcr:item_input_bus_huge",
+    "mmcr:item_input_bus_ludicrous",
+    "mmcr:item_output_bus_tiny",
+    "mmcr:item_output_bus_small",
+    "mmcr:item_output_bus",
+    "mmcr:item_output_bus_reinforced",
+    "mmcr:item_output_bus_big",
+    "mmcr:item_output_bus_huge",
+    "mmcr:item_output_bus_ludicrous",
+    "mmcr:extended_item_input_bus_basic",
+    "mmcr:extended_item_input_bus_advanced",
+    "mmcr:extended_item_input_bus_reinforced",
+    "mmcr:extended_item_input_bus_ultimate",
+    "mmcr:extended_item_output_bus_basic",
+    "mmcr:extended_item_output_bus_advanced",
+    "mmcr:extended_item_output_bus_reinforced",
+    "mmcr:extended_item_output_bus_ultimate",
+    "mmcr:combined_input_basic",
+    "mmcr:combined_input_advanced",
+    "mmcr:combined_input_reinforced",
+    "mmcr:combined_input_ultimate",
+    "mmcr:combined_output_basic",
+    "mmcr:combined_output_advanced",
+    "mmcr:combined_output_reinforced",
+    "mmcr:combined_output_ultimate",
+    "mmcr:extended_combined_input_advanced",
+    "mmcr:extended_combined_input_reinforced",
+    "mmcr:extended_combined_input_ultimate",
+    "mmcr:extended_combined_output_advanced",
+    "mmcr:extended_combined_output_reinforced",
+    "mmcr:extended_combined_output_ultimate",
+    {
+      "id": "mmcr:ae2_me_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_stocking_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_async_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_pattern_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_stocking_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_oversize_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_oversize_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_pattern_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_oversize_stocking_input_interface",
+      "required": false
+    }
+  ]
+}

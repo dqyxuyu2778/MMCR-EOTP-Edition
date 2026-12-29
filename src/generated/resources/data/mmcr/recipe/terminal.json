@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "mmcr:modularium"
+    },
+    "B": {
+      "tag": "c:gems/lapis"
+    },
+    "C": {
+      "tag": "c:dusts/redstone"
+    },
+    "E": {
+      "tag": "c:glass_panes"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "ECE",
+    "ACA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:terminal"
+  }
+}

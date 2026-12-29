@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_extended_item_output_bus_ultimate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:extended_item_output_bus_ultimate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:extended_item_output_bus_ultimate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_extended_item_output_bus_ultimate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:extended_item_output_bus_ultimate"
+    ]
+  }
+}

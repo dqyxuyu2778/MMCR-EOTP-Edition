@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "item": "minecraft:hopper"
+    },
+    "B": {
+      "item": "mmcr:modularium"
+    },
+    "C": {
+      "item": "mmcr:fluid_input_hatch_reinforced"
+    },
+    "D": {
+      "item": "minecraft:bucket"
+    }
+  },
+  "pattern": [
+    " A ",
+    "BCB",
+    "DBD"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:fluid_input_hatch_big"
+  }
+}

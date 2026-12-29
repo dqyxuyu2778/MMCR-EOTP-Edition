@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_energy_output_hatch_ultimate": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:energy_output_hatch_ultimate"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:energy_output_hatch_ultimate"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_energy_output_hatch_ultimate"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:energy_output_hatch_ultimate"
+    ]
+  }
+}

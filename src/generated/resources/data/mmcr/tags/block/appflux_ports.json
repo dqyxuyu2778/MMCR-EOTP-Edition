@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "mmcr:appflux_me_flux_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:appflux_me_flux_output_interface",
+      "required": false
+    }
+  ]
+}

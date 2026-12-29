@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "mmcr:create_stress_input_interface",
+      "required": false
+    }
+  ]
+}

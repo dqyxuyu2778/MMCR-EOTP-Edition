@@ -1,0 +1,8 @@
+{
+  "values": [
+    {
+      "id": "mmcr:botania_mana_input_pool",
+      "required": false
+    }
+  ]
+}

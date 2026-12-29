@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_fluid_input_hatch_big": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:fluid_input_hatch_big"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:fluid_input_hatch_big"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_fluid_input_hatch_big"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:fluid_input_hatch_big"
+    ]
+  }
+}

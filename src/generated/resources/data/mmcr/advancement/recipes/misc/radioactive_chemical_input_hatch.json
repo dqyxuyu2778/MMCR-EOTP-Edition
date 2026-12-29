@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_radioactive_chemical_input_hatch": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:radioactive_chemical_input_hatch"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:radioactive_chemical_input_hatch"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_radioactive_chemical_input_hatch"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:radioactive_chemical_input_hatch"
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "values": [
+    {
+      "id": "mmcr:fluxnetworks_energy_input_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:fluxnetworks_energy_output_interface",
+      "required": false
+    }
+  ]
+}

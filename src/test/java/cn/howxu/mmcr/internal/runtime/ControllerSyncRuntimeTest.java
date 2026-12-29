@@ -1,0 +1,437 @@
+package cn.howxu.mmcr.internal.runtime;
+
+import cn.howxu.mmcr.MMCR;
+import cn.howxu.mmcr.api.capability.status.BuiltinFailureReasons;
+import cn.howxu.mmcr.api.capability.status.ExecutionStatus;
+import cn.howxu.mmcr.api.capability.status.FailureOccurrence;
+import cn.howxu.mmcr.api.capability.status.FailurePhase;
+import cn.howxu.mmcr.api.data.DataValue;
+import cn.howxu.mmcr.api.machine.BlockArray;
+import cn.howxu.mmcr.api.machine.BlockPredicate;
+import cn.howxu.mmcr.api.machine.DynamicMachine;
+import cn.howxu.mmcr.api.machine.MachineAppearanceSpec;
+import cn.howxu.mmcr.api.machine.MachineRole;
+import cn.howxu.mmcr.api.machine.MachineControllerSpec;
+import cn.howxu.mmcr.api.machine.PortRequirementSpec;
+import cn.howxu.mmcr.api.machine.PortTierRequirementSpec;
+import cn.howxu.mmcr.api.machine.modifier.MachineModifier;
+import cn.howxu.mmcr.api.machine.definition.ModifierDefinition;
+import cn.howxu.mmcr.api.machine.level.MachineLevel;
+import cn.howxu.mmcr.api.machine.RecipeFailureActions;
+import cn.howxu.mmcr.api.machine.definition.TickBehavior;
+import cn.howxu.mmcr.api.machine.definition.RecipeBehavior;
+import cn.howxu.mmcr.api.recipe.RecipeRegistry;
+import cn.howxu.mmcr.api.recipe.helper.CraftingStatus;
+import cn.howxu.mmcr.api.recipe.requirement.EnergyRequirement;
+import cn.howxu.mmcr.internal.multiblock.ModuleConnectionStatus;
+import cn.howxu.mmcr.internal.event.LevelTickFireEvents;
+import cn.howxu.mmcr.internal.async.MachineAsyncCoordinator;
+import cn.howxu.mmcr.internal.network.PktFactoryControllerStatePayload;
+import cn.howxu.mmcr.internal.network.PktMachineStatePayload;
+import cn.howxu.mmcr.internal.tile.FactorySchedulerBlockEntity;
+import cn.howxu.mmcr.internal.tile.MachineControllerBlockEntity;
+import cn.howxu.mmcr.registry.ModBlocks;
+import cn.howxu.mmcr.test.RuntimeTestFixtures;
+import cn.howxu.mmcr.test.RecipeTestSupport;
+import cn.howxu.mmcr.test.ConfigTestSupport;
+import cn.howxu.mmcr.test.RecipeTestMachine;
+import cn.howxu.mmcr.test.ServerThreadTestScope;
+import cn.howxu.mmcr.test.TestBootstrap;
+import net.neoforged.neoforge.event.level.LevelEvent;
+import io.netty.buffer.Unpooled;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.resources.ResourceLocation;
+import net.neoforged.neoforge.network.connection.ConnectionType;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+import static cn.howxu.mmcr.test.RecipeTestMachine.item;
+import static cn.howxu.mmcr.test.RuntimeTestFixtures.beginLevelTick;
+import static cn.howxu.mmcr.test.RuntimeTestFixtures.endLevelTick;
+import static cn.howxu.mmcr.test.RuntimeTestFixtures.materialMatch;
+import static cn.howxu.mmcr.test.RuntimeTestFixtures.runLevelTick;
+import static org.assertj.core.api.Assertions.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+/**
+ * Immutable controller sync and final payload tests.
+ *
+ * @author howxu <dev@howxu.cn>
+ */
+class ControllerSyncRuntimeTest {
+    private ServerThreadTestScope thread;
+    private ServerLevel level;
+
+    @BeforeAll
+    static void bootstrapMinecraft() throws Exception {
+        TestBootstrap.bootstrapCapabilities();
+        BuiltinFailureReasons.register();
+        ConfigTestSupport.ensureServerConfigLoaded();
+    }
+
+    @BeforeEach void open() throws Exception { thread = ServerThreadTestScope.open(); }
+
+    @AfterEach
+    void clearRecipes() throws Exception {
+        try {
+            if (level != null) LevelTickFireEvents.onLevelUnload(new LevelEvent.Unload(level));
+            RecipeRegistry.clearForTesting();
+        } finally { thread.close(); }
+    }
+
+    private RecipeTestMachine form(String name, int slots) throws Exception {
+        var cell = RecipeTestMachine.form(name, slots, RecipeBehavior.defaults());
+        level = cell.level();
+        cell.installWorkers(MachineAsyncCoordinator.forTesting(Runnable::run));
+        return cell;
+    }
+
+    @Test
+    void machineProjectionContainsFactoryProgressModuleStateLevelsAndFailure() {
+        ControllerRuntimeSnapshot runtime = runtimeSnapshot();
+
+        MachineStateSnapshot state = new ControllerSyncRuntime().machineState(runtime);
+
+        assertThat(state.formed()).isTrue();
+        assertThat(state.active()).isTrue();
+        assertThat(state.activeRecipe()).isEqualTo("mmcr:factory_recipe");
+        assertThat(state.tick()).isEqualTo(4);
+        assertThat(state.totalTick()).isEqualTo(20);
+        assertThat(state.parallelism()).isEqualTo(6);
+        assertThat(state.maxParallelism()).isEqualTo(8);
+        assertThat(state.factoryThreadCount()).isEqualTo(2);
+        assertThat(state.activeFactoryThreadCount()).isEqualTo(1);
+        assertThat(state.moduleConnected()).isTrue();
+        assertThat(state.installedModuleCount()).isEqualTo(2);
+        assertThat(state.foundLevelIds()).containsExactly("mmcr:steel");
+        assertThat(state.failure().reason()).isEqualTo(BuiltinFailureReasons.MISSING_ENERGY);
+    }
+
+    @Test
+    void factoryProjectionUsesImmutableLaneSnapshotsAndPerLaneParallelism() {
+        FactorySnapshot factory = new ControllerSyncRuntime().factoryState(runtimeSnapshot());
+
+        assertThat(factory.active()).isTrue();
+        assertThat(factory.maxParallelism()).isEqualTo(8L);
+        assertThat(factory.presentationLanes().getFirst().parallelism()).isEqualTo(6L);
+        assertThat(factory.laneLimit()).isEqualTo(2);
+        assertThat(factory.presentationLanes()).hasSize(2).isUnmodifiable();
+        assertThat(factory.foundLevelIds()).containsExactly("mmcr:steel");
+        assertThat(factory.lanes()).isUnmodifiable();
+    }
+
+    @Test
+    void equivalent_typed_failures_are_equal_by_value_for_published_state() {
+        MachineStateSnapshot first = new ControllerSyncRuntime().machineState(runtimeSnapshot(true));
+        MachineStateSnapshot equivalent = new ControllerSyncRuntime().machineState(runtimeSnapshot(true));
+
+        assertThat(first.failure()).isNotSameAs(equivalent.failure());
+        assertThat(first.failure()).isEqualTo(equivalent.failure());
+        assertThat(PktMachineStatePayload.stateChanged(
+                PktMachineStatePayload.from(BlockPos.ZERO, runtimeSnapshot(true)),
+                PktMachineStatePayload.from(BlockPos.ZERO, runtimeSnapshot(true)))).isFalse();
+    }
+
+    @Test
+    void sync_runtime_consumes_a_published_controller_snapshot() {
+        MachineControllerBlockEntity controller = RuntimeTestFixtures.controller(MMCR.id("test_cube"));
+        var machine = controller.runtimeSnapshot().structure().configuredMachine();
+        RuntimeTestFixtures.publishStructure(controller, machine, true);
+
+        MachineStateSnapshot state = new ControllerSyncRuntime().machineState(controller.runtimeSnapshot());
+
+        assertThat(state.formed()).isTrue();
+        assertThat(state.machineId()).isEqualTo("mmcr:test_cube");
+        assertThat(state.moduleConnected()).isFalse();
+    }
+
+    @Test
+    void tick_behavior_projects_as_active_without_recipe_or_factory_work() {
+        ResourceLocation machineId = MMCR.id("sync_tick_machine");
+        DynamicMachine machine = new DynamicMachine(machineId, "Sync Tick", new BlockArray(Map.of()),
+                MachineControllerSpec.defaultsFor(machineId),
+                MachineAppearanceSpec.defaults(), PortRequirementSpec.none(),
+                PortTierRequirementSpec.none(), List.of(), Map.of(), 1, false, false, 1,
+                List.of(), MachineRole.NORMAL, Set.of(), List.of(), RecipeFailureActions.getDefaultAction(),
+                TickBehavior.builder().build());
+        StructureSnapshot structure = new StructureSnapshot(machine, machine, new BlockArray(Map.of()),
+                null, Direction.SOUTH, Direction.SOUTH, 1, true, 1L, null, null,
+                null, false, true, Set.of());
+        ControllerRuntimeSnapshot runtime = new ControllerRuntimeSnapshot(structure, 0L, 0L, 0L,
+                Map.of(), Map.of(), Set.of(), ModuleConnectionStatus.notRequired(), 0,
+                CraftingStateSnapshot.empty(1L, 0L, 0L), FactorySnapshot.empty(),
+                List.of(), List.of(), List.of(), machineId.toString(), "Sync Tick", 0,
+                false, false, 0, 0, 1, Map.of());
+
+        MachineStateSnapshot state = new ControllerSyncRuntime().machineState(runtime);
+
+        assertThat(state.active()).isTrue();
+        assertThat(state.activeRecipe()).isEmpty();
+    }
+
+    @Test
+    void controller_snapshot_publishes_data_storage_values_immutably() {
+        Map<String, DataValue> values = new LinkedHashMap<>();
+        values.put("mode", DataValue.of("active"));
+        ControllerRuntimeSnapshot snapshot = new ControllerRuntimeSnapshot(
+                StructureSnapshot.empty(), 0L, 0L, 0L, Map.of(), Map.of(), Set.of(),
+                ModuleConnectionStatus.disconnected(), 0,
+                CraftingStateSnapshot.empty(0L, 0L, 0L), FactorySnapshot.empty(),
+                List.of(), List.of(), List.of(), "", "", 0, false, false, 0, 0, 1, values);
+
+        assertEquals(values, snapshot.dataStorageValues());
+        assertThrows(UnsupportedOperationException.class,
+                () -> snapshot.dataStorageValues().put("mode", DataValue.of("changed")));
+    }
+
+    @Test
+    void factory_progress_is_published_through_a_real_controller_runtime_boundary() throws Exception {
+        var cell = form("sync_factory_machine", 1);
+        var controller = cell.owner();
+        var recipe = cell.recipe("sync_factory_recipe", 20, item(Items.IRON_INGOT));
+        RecipeRegistry.registerStatic(recipe);
+        cell.stock(Items.IRON_INGOT, 1);
+        runLevelTick(level);
+        var sync = new ControllerSyncRuntime();
+        MachineStateSnapshot started = sync.machineState(controller.runtimeSnapshot());
+        assertThat(started.tick()).isZero();
+        assertThat(cell.input().itemHandler().amount(0)).isZero();
+        runLevelTick(level); runLevelTick(level);
+        MachineStateSnapshot progressed = sync.machineState(controller.runtimeSnapshot());
+        assertThat(progressed.tick()).isEqualTo(2);
+        assertThat(started.tick()).isZero();
+
+        assertThat(started.activeRecipe()).isEqualTo(recipe.id().toString());
+        assertThat(started.factoryControllerPresent()).isTrue();
+        assertThat(started.factoryThreadCount()).isEqualTo(1);
+        assertThat(started.activeFactoryThreadCount()).isEqualTo(1);
+        assertThat(progressed.active()).isTrue();
+    }
+
+    @Test
+    void factory_shared_tick_publishes_progress_in_the_same_resolve_pass() throws Exception {
+        var cell = form("sync_factory_immediate_progress", 1);
+        RuntimeTestFixtures.formNeighbor(cell.owner(), MMCR.id("sync_energy_peer"), BlockPos.ZERO.south(2), cell.energy());
+        cell.stock(Items.IRON_INGOT, 1); cell.energy().energyStorage().setAmount(100);
+        var recipe = cell.recipe("sync_factory_immediate_recipe", 20, item(Items.IRON_INGOT), new EnergyRequirement(7));
+        var receipts = new ArrayList<Boolean>();
+        cell.owner().submitRecipeCandidate(materialMatch(cell.owner(), recipe), receipts::add);
+        endLevelTick(level);
+        assertThat(receipts).containsExactly(true);
+        beginLevelTick(level, true);
+        var started = cell.owner().runtimeSnapshot().factory().presentationLanes().getFirst();
+        assertThat(started.tick()).isZero();
+        assertThat(cell.energy().energyStorage().getAmountAsLong()).isEqualTo(100);
+        endLevelTick(level); endLevelTick(level);
+        assertThat(cell.owner().runtimeSnapshot().factory().presentationLanes().getFirst().tick()).isOne();
+        assertThat(started.tick()).isZero();
+        assertThat(cell.energy().energyStorage().getAmountAsLong()).isEqualTo(93);
+    }
+
+    @Test
+    void factory_uses_machine_level_parallelism_bonus() {
+        ResourceLocation machineId = MMCR.id("sync_factory_level_parallelism");
+        var input = RuntimeTestFixtures.itemInput(BlockPos.ZERO.east());
+        var scheduler = new FactorySchedulerBlockEntity(BlockPos.ZERO.above(), ModBlocks.BLOCKS.get("factory_controller").get().defaultBlockState());
+        var machine = new DynamicMachine(machineId, "Sync Factory Level Parallelism", RuntimeTestFixtures.portPattern(input, scheduler),
+                MachineControllerSpec.defaultsFor(machineId), PortRequirementSpec.none(), List.of(), Map.of(), 8, true, true, 1);
+        var controller = RuntimeTestFixtures.formedController(machine, input, scheduler);
+        level = (ServerLevel) controller.getLevel();
+        controller.componentRuntime().replaceLevels(Map.of(MMCR.id("sync_level"), new MachineLevel(
+                MMCR.id("sync_level"), MMCR.id("sync_level_type"), 1, new BlockPredicate.Any(),
+                ItemStack.EMPTY, new ModifierDefinition(List.of(
+                        MachineModifier.numeric("parallelism", "machine", 2D, "add", false),
+                        MachineModifier.parallelized(true))))));
+        input.itemHandler().setContents(0, new ItemStack(Items.IRON_INGOT), 5);
+        var recipe = RecipeTestSupport.create(MMCR.id("sync_factory_level_recipe"), machineId, 20, List.of(item(Items.IRON_INGOT)), List.of());
+        var receipts = new ArrayList<Boolean>();
+        controller.submitRecipeCandidate(materialMatch(controller, recipe), receipts::add);
+        assertThat(receipts).containsExactly(true);
+        assertThat(input.itemHandler().amount(0)).isEqualTo(2);
+        FactorySnapshot snapshot = controller.runtimeSnapshot().factory();
+        assertThat(snapshot.maxParallelism()).isEqualTo(3);
+        assertThat(snapshot.presentationLanes().getFirst().parallelism()).isEqualTo(3);
+    }
+
+    @Test
+    void machine_projection_reports_live_parallel_capacity_while_active_recipe_keeps_its_parallelism() {
+        ControllerRuntimeSnapshot base = runtimeSnapshot();
+        CraftingStateSnapshot crafting = new CraftingStateSnapshot(MMCR.id("sync_live_parallel_recipe"),
+                CraftingStatus.working(), null, 1L, 20L, 1L, 4, 20, 7, 7);
+        ControllerRuntimeSnapshot runtime = new ControllerRuntimeSnapshot(base.structure(), base.capabilityVersion(),
+                base.modifierVersion(), base.stateVersion(), base.foundModifiers(), base.foundLevels(),
+                base.linkedPortPositions(), base.moduleConnectionStatus(), base.installedModuleCount(),
+                crafting, FactorySnapshot.empty(), base.componentPresentations(),
+                base.capabilityPresentations(), base.foundLevelIds(), base.machineId(), base.machineName(),
+                base.controllerRole(), false, false, 0, 32, 32, base.dataStorageValues());
+
+        MachineStateSnapshot state = new ControllerSyncRuntime().machineState(runtime);
+        assertThat(state.parallelism()).isEqualTo(7);
+        assertThat(state.maxParallelism()).isEqualTo(32);
+    }
+
+    @Test
+    void factory_projection_reports_live_parallel_capacity_when_factory_runtime_is_stale() {
+        ControllerRuntimeSnapshot base = runtimeSnapshot();
+        ControllerRuntimeSnapshot runtime = new ControllerRuntimeSnapshot(base.structure(), base.capabilityVersion(),
+                base.modifierVersion(), base.stateVersion(), base.foundModifiers(), base.foundLevels(),
+                base.linkedPortPositions(), base.moduleConnectionStatus(), base.installedModuleCount(),
+                base.crafting(), base.factory(), base.componentPresentations(),
+                base.capabilityPresentations(), base.foundLevelIds(), base.machineId(), base.machineName(),
+                base.controllerRole(), true, true, base.parallelControllerCount(), base.maxParallelControllerCount(), 32,
+                base.dataStorageValues());
+
+        assertThat(new ControllerSyncRuntime().machineState(runtime).maxParallelism()).isEqualTo(32);
+        assertThat(new ControllerSyncRuntime().factoryState(runtime).maxParallelism()).isEqualTo(32);
+    }
+
+    @Test
+    void factory_publishes_all_distinct_paid_lanes_on_the_first_discovery_tick() throws Exception {
+        var cell = form("sync_factory_initial_threads", 4);
+        cell.stock(Items.IRON_INGOT, 4);
+        var ids = new ArrayList<String>();
+        for (int i = 0; i < 4; i++) {
+            var source = cell.recipe("sync_factory_initial_" + i, 20, item(Items.IRON_INGOT));
+            RecipeRegistry.registerStatic(source);
+            ids.add(source.id().toString());
+        }
+        runLevelTick(level); endLevelTick(level);
+        var snapshot = cell.owner().runtimeSnapshot().factory();
+        assertThat(snapshot.activeLaneCount()).isEqualTo(4);
+        assertThat(snapshot.presentationLanes()).extracting(FactoryRuntime.ThreadSnapshot::recipeId)
+                .containsExactlyInAnyOrderElementsOf(ids);
+        assertThat(snapshot.presentationLanes()).allSatisfy(lane -> assertThat(lane.tick()).isZero());
+        assertThat(cell.input().itemHandler().amount(0)).isZero();
+    }
+
+    @Test
+    void reforming_a_replaced_factory_component_clears_the_stale_active_lane() throws Exception {
+        var cell = form("sync_factory_reform_machine", 1);
+        var controller = cell.owner();
+        cell.stock(Items.IRON_INGOT, 1);
+        var source = cell.recipe("sync_factory_reform_recipe", 20, item(Items.IRON_INGOT));
+        var receipts = new ArrayList<Boolean>();
+        controller.submitRecipeCandidate(materialMatch(controller, source), receipts::add);
+        assertThat(receipts).containsExactly(true);
+        assertThat(controller.runtimeSnapshot().factory().active()).isTrue();
+
+        var old = controller.getFactoryController();
+        var pos = old.getBlockPos();
+        var replacement = new FactorySchedulerBlockEntity(pos, old.getBlockState());
+        old.setRemoved();
+        RuntimeTestFixtures.replaceBlockEntity(controller, replacement);
+        controller.onStructureBlockChanged(pos);
+        for (int tick = 0; tick < 32 && controller.getFactoryController() != replacement; tick++) runLevelTick(level);
+        assertThat(controller.getFactoryController()).isSameAs(replacement);
+        assertThat(cell.input().itemHandler().amount(0)).isZero();
+        assertThat(cell.output().itemHandler().amount(0)).isZero();
+        MachineStateSnapshot reformed = new ControllerSyncRuntime().machineState(controller.runtimeSnapshot());
+        assertThat(reformed.active()).isFalse();
+        assertThat(reformed.activeFactoryThreadCount()).isZero();
+    }
+
+    @Test
+    void recipe_failure_is_projected_from_a_real_controller_start_attempt() throws Exception {
+        var cell = form("sync_failure_machine", 0);
+        var controller = cell.owner();
+        RecipeRegistry.registerStatic(cell.recipe("sync_failure_recipe", 20, item(Items.IRON_INGOT)));
+        runLevelTick(level);
+        MachineStateSnapshot state = new ControllerSyncRuntime().machineState(controller.runtimeSnapshot());
+
+        assertThat(state.active()).isFalse();
+        assertThat(state.failure()).isNotNull();
+        assertThat(state.failure().reason()).isEqualTo(BuiltinFailureReasons.MISSING_INPUT);
+        assertThat(state.craftingStatus()).isEqualTo(CraftingStatus.Status.NO_RECIPE);
+    }
+
+    @Test
+    void unknown_typed_status_uses_the_unknown_failure_translation_key() {
+        ResourceLocation source = MMCR.id("controller_sync_unknown");
+        ExecutionStatus unknown = ExecutionStatus.blocked(MMCR.id("unknown_status"), source,
+                FailureOccurrence.at(null, source, FailurePhase.UNKNOWN, null, null, Map.of()));
+
+        assertThat(new ControllerSyncRuntime().failureMessage(unknown))
+                .isEqualTo("gui.mmcr.failure.unknown");
+    }
+
+    @Test
+    void published_controller_module_state_and_levels_reach_the_sync_projection() {
+        MachineControllerBlockEntity controller = RuntimeTestFixtures.controller(MMCR.id("test_cube"));
+        DynamicMachine machine = new DynamicMachine(MMCR.id("sync_module_machine"), "Sync Module",
+                new BlockArray(Map.of()), MachineControllerSpec.defaultsFor(MMCR.id("sync_module_machine")));
+        RuntimeTestFixtures.publishStructure(controller, machine, true);
+        ResourceLocation hostId = MMCR.id("sync_host");
+        ResourceLocation levelId = MMCR.id("sync_steel");
+        MachineLevel level = new MachineLevel(levelId, MMCR.id("sync_level_type"), 1,
+                new BlockPredicate.Any(), ItemStack.EMPTY, ModifierDefinition.EMPTY);
+        controller.componentRuntime().replaceModuleConnectionState(ModuleConnectionStatus.connected(hostId), 2);
+        controller.componentRuntime().replaceLevels(Map.of(levelId, level));
+        RuntimeTestFixtures.republish(controller);
+
+        MachineStateSnapshot state = new ControllerSyncRuntime().machineState(controller.runtimeSnapshot());
+
+        assertThat(state.moduleConnected()).isTrue();
+        assertThat(state.connectedHostId()).isEqualTo(hostId.toString());
+        assertThat(state.installedModuleCount()).isEqualTo(2);
+        assertThat(state.foundLevelIds()).containsExactly(levelId.toString());
+    }
+
+    @Test
+    void finalFactoryPayloadRoundTripsAllLaneAndLevelStateWithoutAnOwnerBlockEntity() {
+        PktFactoryControllerStatePayload payload = new PktFactoryControllerStatePayload(BlockPos.ZERO,
+                new ControllerSyncRuntime().factoryState(runtimeSnapshot(false)));
+        RegistryFriendlyByteBuf buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), RegistryAccess.EMPTY,
+                ConnectionType.NEOFORGE);
+
+        try {
+            PktFactoryControllerStatePayload.STREAM_CODEC.encode(buffer, payload);
+            PktFactoryControllerStatePayload decoded = PktFactoryControllerStatePayload.STREAM_CODEC.decode(buffer);
+            assertThat(decoded.controllerPos()).isEqualTo(BlockPos.ZERO);
+            assertThat(decoded.snapshot()).isEqualTo(payload.snapshot());
+            assertThat(decoded.snapshot().presentationLanes()).hasSize(2);
+        } finally { buffer.release(); }
+    }
+
+    private static ControllerRuntimeSnapshot runtimeSnapshot() {
+        return runtimeSnapshot(true);
+    }
+
+    private static ControllerRuntimeSnapshot runtimeSnapshot(boolean typedFailure) {
+        ExecutionStatus failure = typedFailure
+                ? ExecutionStatus.blocked(MMCR.id("runtime_failure"), MMCR.id("crafting_runtime"),
+                FailureOccurrence.at(BuiltinFailureReasons.MISSING_ENERGY, MMCR.id("crafting_runtime"),
+                        FailurePhase.REQUIREMENT_PLAN, null, null, Map.of()))
+                : ExecutionStatus.blocked(MMCR.id("runtime_failure"), MMCR.id("crafting_runtime"),
+                FailureOccurrence.at(BuiltinFailureReasons.UNKNOWN, MMCR.id("crafting_runtime"),
+                        FailurePhase.UNKNOWN, null, null, Map.of()));
+        FactoryRuntime.ThreadSnapshot activeLane = new FactoryRuntime.ThreadSnapshot(0, true, false, true,
+                "mmcr:factory_recipe", 4, 20, 6, "");
+        FactoryRuntime.ThreadSnapshot idleLane = new FactoryRuntime.ThreadSnapshot(1, false, false, false,
+                "", 0, 0, 1, "");
+        CraftingStateSnapshot crafting = new CraftingStateSnapshot(MMCR.id("crafting_recipe"),
+                CraftingStatus.working(), null, 7L, 8L, 9L, 3, 20, 2, 8);
+        FactorySnapshot factory = new FactorySnapshot(true, true, List.of(crafting), 2, 1, 8L,
+                false, List.of(activeLane, idleLane), "factory", 3, failure, List.of("mmcr:steel"), 1, 1);
+        StructureSnapshot structure = new StructureSnapshot(null, null, null, null, null,
+                Direction.SOUTH, 1, true, 7L, null, null, null, false, true, Set.of());
+        return new ControllerRuntimeSnapshot(structure, 8L, 9L, 10L, Map.of(), Map.of(), Set.of(),
+                ModuleConnectionStatus.connected(MMCR.id("host")), 2,
+                crafting, factory, List.of(), List.of(), List.of("mmcr:steel"), "mmcr:machine", "machine", 1,
+                true, true, 1, 2, 8, Map.of());
+    }
+}

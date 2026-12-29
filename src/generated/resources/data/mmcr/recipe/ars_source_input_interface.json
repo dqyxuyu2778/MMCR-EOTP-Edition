@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ars_nouveau"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "C": {
+      "item": "mmcr:basic_casing"
+    },
+    "G": {
+      "item": "ars_nouveau:source_gem"
+    },
+    "J": {
+      "item": "ars_nouveau:source_jar"
+    }
+  },
+  "pattern": [
+    "G",
+    "J",
+    "C"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:ars_source_input_interface"
+  }
+}

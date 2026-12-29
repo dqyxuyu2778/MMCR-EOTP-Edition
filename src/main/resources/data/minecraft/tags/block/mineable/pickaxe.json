@@ -1,0 +1,54 @@
+{
+  "replace": false,
+  "values": [
+    "mmcr_extra:mmcr_weather_sensor",
+    "mmcr_extra:mmcr_dimension_sensor",
+    "mmcr_extra:mmcr_moon_phase_sensor",
+    "mmcr_extra:mmcr_time_sensor",
+    {
+      "id": "mmcr_extra:mmcr_lumen_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_element_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_ember_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_soul_energy_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_meteor_output",
+      "required": false
+    },
+    "mmcr_extra:mmcr_batch_processing",
+    {
+      "id": "mmcr_extra:pattern_interface_144",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_optical_beam_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_dragon_breath_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_anvil_grid_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_vis_input",
+      "required": false
+    },
+    {
+      "id": "mmcr_extra:mmcr_flux_input",
+      "required": false
+    }
+  ]
+}

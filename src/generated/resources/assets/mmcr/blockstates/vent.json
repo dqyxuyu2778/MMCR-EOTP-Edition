@@ -1,0 +1,14 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "mmcr:block/basic_casing_ctm"
+      }
+    },
+    {
+      "apply": {
+        "model": "mmcr:block/decoration/vent"
+      }
+    }
+  ]
+}

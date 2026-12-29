@@ -1,0 +1,22 @@
+{
+  "values": [
+    "mmcr:energy_output_hatch_tiny",
+    "mmcr:energy_output_hatch_small",
+    "mmcr:energy_output_hatch",
+    "mmcr:energy_output_hatch_reinforced",
+    "mmcr:energy_output_hatch_big",
+    "mmcr:energy_output_hatch_huge",
+    "mmcr:energy_output_hatch_ludicrous",
+    "mmcr:energy_output_hatch_ultimate",
+    "mmcr:extended_energy_output_hatch_reinforced",
+    "mmcr:extended_energy_output_hatch_ultimate",
+    {
+      "id": "mmcr:appflux_me_flux_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:fluxnetworks_energy_output_interface",
+      "required": false
+    }
+  ]
+}

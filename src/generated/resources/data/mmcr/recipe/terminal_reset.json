@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mmcr:terminal"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:terminal"
+  }
+}

@@ -1,0 +1,369 @@
+{
+  "ModernUI-NeoForge-1.21.1-3.13.0.1-universal.jar": {
+    "kind": "api",
+    "sha256": "258623778012daad6fdd8793add3324b970df62a07c477697c43fe85deef1db6",
+    "url": "https://cdn.modrinth.com/data/3sjzyvGR/versions/eMf1VSQd/ModernUI-NeoForge-1.21.1-3.13.0.1-universal.jar",
+    "source": "maven.modrinth:3sjzyvGR:eMf1VSQd",
+    "page": "https://modrinth.com/mod/3sjzyvGR/version/eMf1VSQd"
+  },
+  "ae2jeiintegration-1.2.1.jar": {
+    "kind": "api",
+    "sha256": "2989c5d762d3f14a58b4db6519daaff81e719dff3445a2b39328948ac23e548b",
+    "url": "https://cursemaven.com/curse/maven/ae2-jei-integration-1074338/7727898/ae2-jei-integration-1074338-7727898.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/ae2-jei-integration/files/7727898",
+    "source": "curse.maven:ae2-jei-integration-1074338:7727898"
+  },
+  "ae2lt-2.1.1.jar": {
+    "kind": "api",
+    "sha256": "38ab438c2afc1af897e9fdb28fa89db47417a346774da718b1132829dfc517c5",
+    "url": "https://cdn.modrinth.com/data/ArHeh5Fz/versions/S2Li22o0/ae2lt-2.1.1.jar",
+    "source": "maven.modrinth:ArHeh5Fz:S2Li22o0",
+    "page": "https://modrinth.com/mod/ArHeh5Fz/version/S2Li22o0"
+  },
+  "aether-1.21.1-1.5.10-neoforge.jar": {
+    "kind": "api",
+    "sha256": "b19386301560a017a458e9790a7b59999e270f93010def0b61e7cbe4c8630dbf",
+    "url": "https://cursemaven.com/curse/maven/aether-255308/7043502/aether-255308-7043502.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/aether/files/7043502",
+    "source": "curse.maven:aether-255308:7043502"
+  },
+  "anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2747.jar": {
+    "kind": "api",
+    "sha256": "deb28847a1ed832095ffdaa61849e42690333b01686ba24ebaff611855390a3d",
+    "url": "https://cdn.modrinth.com/data/vuISAWPc/versions/kKtolF78/anvilcraft-neoforge-1.21.1-1.6.0%2Bsnapshot.2747.jar",
+    "source": "maven.modrinth:vuISAWPc:kKtolF78",
+    "page": "https://modrinth.com/mod/vuISAWPc/version/kKtolF78"
+  },
+  "apothicenchanting-1.21.1-1.6.4.jar": {
+    "kind": "api",
+    "sha256": "aff9837f45c1c981d47a9e60b780c37a151ef881937faf5f72092895104c8bbb",
+    "url": "https://cdn.modrinth.com/data/pL8MtgqY/versions/JAQJkLJ1/ApothicEnchanting-1.21.1-1.6.4.jar",
+    "source": "maven.modrinth:pL8MtgqY:JAQJkLJ1",
+    "page": "https://modrinth.com/mod/pL8MtgqY/version/JAQJkLJ1"
+  },
+  "appliedas-0.5.4.jar": {
+    "kind": "api",
+    "sha256": "a6fc913f9527c6de7fd6966d75381e553ebed568abd25fc8a2cb1cc88613a8f1",
+    "url": "https://cursemaven.com/curse/maven/appliedas-1714316/9331371/appliedas-1714316-9331371.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/appliedas/files/9331371",
+    "source": "curse.maven:appliedas-1714316:9331371"
+  },
+  "appliedenergistics2-19.2.19.jar": {
+    "kind": "api",
+    "sha256": "7db959595ca8734acccac51c963567460e7db9f31b145b23dea72778b692777b",
+    "url": "https://cdn.modrinth.com/data/XxWD5pD3/versions/DxZ2waV0/appliedenergistics2-19.2.19.jar",
+    "source": "maven.modrinth:XxWD5pD3:DxZ2waV0",
+    "page": "https://modrinth.com/mod/XxWD5pD3/version/DxZ2waV0"
+  },
+  "appliedflux-1.21-2.1.7-neoforge.jar": {
+    "kind": "api",
+    "sha256": "3fa19f02317a795334805d67318708c5025911b55c24ae273125f1a0652311b8",
+    "url": "https://cursemaven.com/curse/maven/applied-flux-965012/9288549/applied-flux-965012-9288549.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/applied-flux/files/9288549",
+    "source": "curse.maven:applied-flux-965012:9288549"
+  },
+  "appliedmek.jar": {
+    "kind": "api",
+    "sha256": "e0ee4fc43e5c7382b3c0efd7d3e86d9f620e07bfe2783d35a95050cfa58afe8f",
+    "url": "https://cursemaven.com/curse/maven/applied-mekanistics-574300/5978711/applied-mekanistics-574300-5978711.jar"
+  },
+  "ars_nouveau-1.21.1-5.13.3.jar": {
+    "kind": "api",
+    "sha256": "45c1b6022d8e63464177c1f822bda22c3d6fb66970857fd7677e4e3ccffd259f",
+    "url": "https://cdn.modrinth.com/data/TKB6INcv/versions/yWDnir1o/ars_nouveau-1.21.1-5.13.3.jar",
+    "source": "maven.modrinth:TKB6INcv:yWDnir1o",
+    "page": "https://modrinth.com/mod/TKB6INcv/version/yWDnir1o"
+  },
+  "assertj-core-3.25.0.jar": {
+    "kind": "test",
+    "sha256": "615dcead3038135c5404d27d66d83bc5a97772cf867c037df642b206f116192a",
+    "url": "https://repo.maven.apache.org/maven2/org/assertj/assertj-core/3.25.0/assertj-core-3.25.0.jar"
+  },
+  "astralsorcery-2.0.3.59.jar": {
+    "kind": "api",
+    "sha256": "a25d11d104e450c643369f54d4d4c50a9c5cd1cda315385803804bd255b182f9",
+    "url": "https://cursemaven.com/curse/maven/astral-sorcery-241721/9281073/astral-sorcery-241721-9281073.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/astral-sorcery/files/9281073",
+    "source": "curse.maven:astral-sorcery-241721:9281073"
+  },
+  "athena-neoforge-1.21.1-4.0.6.jar": {
+    "kind": "api",
+    "sha256": "43699885bbce3343916d4c5c4940cf0e3f9f6f02fdeb46e8655e121b42282ec5",
+    "url": "https://cdn.modrinth.com/data/b1ZV3DIJ/versions/dJgL278E/athena-neoforge-1.21.1-4.0.6.jar",
+    "source": "maven.modrinth:b1ZV3DIJ:dJgL278E",
+    "page": "https://modrinth.com/mod/b1ZV3DIJ/version/dJgL278E"
+  },
+  "bot.jar": {
+    "kind": "api",
+    "sha256": "c3e588a9a7a3fe39830dd079c6f1e5e3f8670c4eefc822a6df0aef5200763fe0",
+    "url": "https://maven.blamejared.com/vazkii/botania/botania-neoforge-1.21.1/456-SNAPSHOT/botania-neoforge-1.21.1-456-20260912.043547-15.jar"
+  },
+  "botania-revived-1.21.1-3.0.7-neoforge.jar": {
+    "kind": "api",
+    "sha256": "fde2dd32edfbf665d9b717aad3fb6fcd9e9bb2a9c4ec8b19c353c9e0b7195e12",
+    "url": "https://cursemaven.com/curse/maven/botania-revived-1725641/10336220/botania-revived-1725641-10336220.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/botania-revived/files/10336220",
+    "source": "curse.maven:botania-revived-1725641:10336220"
+  },
+  "byte-buddy-1.14.11.jar": {
+    "kind": "test",
+    "sha256": "62ae28187ed2b062813da6a9d567bfee733c341582699b62dd980230729a0313",
+    "url": "https://repo.maven.apache.org/maven2/net/bytebuddy/byte-buddy/1.14.11/byte-buddy-1.14.11.jar"
+  },
+  "create-1.21.1-6.0.10.jar": {
+    "kind": "api",
+    "sha256": "ef87fe5709f1ba1f5b8bb20a2925b5afb4669e178fd6d8bf10c167759eefe37a",
+    "url": "https://cdn.modrinth.com/data/LNytGWDc/versions/UjX6dr61/create-1.21.1-6.0.10.jar",
+    "source": "maven.modrinth:LNytGWDc:UjX6dr61",
+    "page": "https://modrinth.com/mod/LNytGWDc/version/UjX6dr61"
+  },
+  "create-enchantment-industry-2.5.4b.jar": {
+    "kind": "api",
+    "sha256": "0230b4dfa5af59bc91aef6a26f13165aeeec7026969ce39c823fc3d198e2241d",
+    "url": "https://cdn.modrinth.com/data/JWGBpFUP/versions/L6VSDdC4/create-enchantment-industry-2.5.4b.jar",
+    "source": "maven.modrinth:JWGBpFUP:L6VSDdC4",
+    "page": "https://modrinth.com/mod/JWGBpFUP/version/L6VSDdC4"
+  },
+  "create_optical-0.4.2.jar": {
+    "kind": "api",
+    "sha256": "52d32c5362617c7b796efbc1a588e4d844107252fe30c5645eb10741d5c090bd",
+    "url": "https://cdn.modrinth.com/data/kcZ7kwxx/versions/emVIaw53/create_optical-0.4.2.jar",
+    "source": "maven.modrinth:kcZ7kwxx:emVIaw53",
+    "page": "https://modrinth.com/mod/kcZ7kwxx/version/emVIaw53"
+  },
+  "curios-neoforge-9.5.1+1.21.1.jar": {
+    "kind": "api",
+    "sha256": "a45df2125c26219974aba7507ffc9afe7b83acc941a386af3faacb1cc0056fde",
+    "url": "https://cdn.modrinth.com/data/vvuO3ImH/versions/yohfFbgD/curios-neoforge-9.5.1%2B1.21.1.jar",
+    "source": "maven.modrinth:vvuO3ImH:yohfFbgD",
+    "page": "https://modrinth.com/mod/vvuO3ImH/version/yohfFbgD"
+  },
+  "elementalcraft-7.1.3.jar": {
+    "kind": "api",
+    "sha256": "36986cbafa4a9ca27ec7d3745418f2fa40e9157df77bcb86974a2af5e532d2ee",
+    "url": "https://cdn.modrinth.com/data/o51LXm0t/versions/BzlZ6dZq/elementalcraft-7.1.3.jar",
+    "source": "maven.modrinth:o51LXm0t:BzlZ6dZq",
+    "page": "https://modrinth.com/mod/o51LXm0t/version/BzlZ6dZq"
+  },
+  "embers-reignited-1.21.1-1.5.9.jar": {
+    "kind": "api",
+    "sha256": "65b07f81563a6bc3c6435d3296bc4b0ab96d6a739b3a3dceb384e2d281e82685",
+    "url": "https://cdn.modrinth.com/data/8znVCTxA/versions/2r51o0lC/embers-reignited-1.21.1-1.5.9.jar",
+    "source": "maven.modrinth:8znVCTxA:2r51o0lC",
+    "page": "https://modrinth.com/mod/8znVCTxA/version/2r51o0lC"
+  },
+  "extendedae-1.21-2.2.42-neoforge.jar": {
+    "kind": "api",
+    "sha256": "a15225108aecadeace640af3447b7ce13d1097dc1547dd52da64cd525101903d",
+    "url": "https://cursemaven.com/curse/maven/ex-pattern-provider-892005/9305327/ex-pattern-provider-892005-9305327.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/ex-pattern-provider/files/9305327",
+    "source": "curse.maven:ex-pattern-provider-892005:9305327"
+  },
+  "extendedae_plus-1.6.3.jar": {
+    "kind": "api",
+    "sha256": "1d89b055a7de508ec8dd5595ead646f4734c8fc5f7d843d7606454088118b41a",
+    "url": "https://cdn.modrinth.com/data/xr109llC/versions/AtuOmKkV/extendedae_plus-1.6.3.jar",
+    "source": "maven.modrinth:xr109llC:AtuOmKkV",
+    "page": "https://modrinth.com/mod/xr109llC/version/AtuOmKkV"
+  },
+  "fluxnetworks-1.21.1-8.0.0.jar": {
+    "kind": "api",
+    "sha256": "29e511b2d76f85bd247aa213a92bb059ecc037fcc3fed82baffcff97b638d3a6",
+    "url": "https://cursemaven.com/curse/maven/flux-networks-248020/6089446/flux-networks-248020-6089446.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/flux-networks/files/6089446",
+    "source": "curse.maven:flux-networks-248020:6089446"
+  },
+  "geckolib-neoforge-1.21.1-4.9.3.jar": {
+    "kind": "api",
+    "sha256": "20a1995e4074f387ff549e2c57ea79dd7d41ee83c6afb9dd6a6e840e592d1c47",
+    "url": "https://cdn.modrinth.com/data/8BmcQJ2H/versions/Grwn5rUB/geckolib-neoforge-1.21.1-4.9.3.jar",
+    "source": "maven.modrinth:8BmcQJ2H:Grwn5rUB",
+    "page": "https://modrinth.com/mod/8BmcQJ2H/version/Grwn5rUB"
+  },
+  "glodium-1.21-2.2-neoforge.jar": {
+    "kind": "api",
+    "sha256": "369e99753df0bdc90a38a8c52df4abb37baf6b18c6ca130af4c7bc75fb160a85",
+    "url": "https://cdn.modrinth.com/data/UhW5uCKw/versions/pfbmdJ3b/Glodium-1.21-2.2-neoforge.jar",
+    "source": "maven.modrinth:UhW5uCKw:pfbmdJ3b",
+    "page": "https://modrinth.com/mod/UhW5uCKw/version/pfbmdJ3b"
+  },
+  "goety-3.2.2.jar": {
+    "kind": "api",
+    "sha256": "507ad7c4462fe4d888a6458ad6dfbf1f320eadd626d714c96061c109493d888f",
+    "url": "https://cdn.modrinth.com/data/4ZVIxU8x/versions/xLTYSsZD/goety-3.2.2.jar",
+    "source": "maven.modrinth:4ZVIxU8x:xLTYSsZD",
+    "page": "https://modrinth.com/mod/4ZVIxU8x/version/xLTYSsZD"
+  },
+  "guideme-21.1.21.jar": {
+    "kind": "test",
+    "sha256": "b667183deb1049ec951b8c98e589144eb0de89226806f7f5bcd15ad0d9604197",
+    "url": "https://cdn.modrinth.com/data/Ck4E7v7R/versions/JBFCgJmg/guideme-21.1.21.jar",
+    "source": "maven.modrinth:Ck4E7v7R:JBFCgJmg",
+    "page": "https://modrinth.com/mod/Ck4E7v7R/version/JBFCgJmg"
+  },
+  "immersiveengineering-1.21.1-12.4.2-194.jar": {
+    "kind": "api",
+    "sha256": "45942985a4a4aebf265b8e22a0c54a96208637471f36f2532ff5d4911322debc",
+    "url": "https://cdn.modrinth.com/data/tIm2nV03/versions/uNRARSH2/ImmersiveEngineering-1.21.1-12.4.2-194.jar",
+    "source": "maven.modrinth:tIm2nV03:uNRARSH2",
+    "page": "https://modrinth.com/mod/tIm2nV03/version/uNRARSH2"
+  },
+  "immersivepetroleum-1.21.1-4.5.0-39.jar": {
+    "kind": "api",
+    "sha256": "c1bfef3290dd8c2c68519155e395059766f5d258a52d5e08faf63eb627312e8b",
+    "url": "https://cdn.modrinth.com/data/MOw5TN6u/versions/1nu6ZI52/ImmersivePetroleum-1.21.1-4.5.0-39.jar",
+    "source": "maven.modrinth:MOw5TN6u:1nu6ZI52",
+    "page": "https://modrinth.com/mod/MOw5TN6u/version/1nu6ZI52"
+  },
+  "inner-anvillib-neoforge-1.21.1-2.0.0+snapshot.571.jar": {
+    "kind": "test",
+    "sha256": "03e150b457f6727f9e4f03ae2aa028e582968b48017d18acc0adadad83926a00",
+    "from": "anvilcraft-neoforge-1.21.1-1.6.0+snapshot.2747.jar",
+    "member": "META-INF/jarjar/anvillib-neoforge-1.21.1-2.0.0+snapshot.571.jar"
+  },
+  "inner-flywheel-neoforge-1.21.1-1.0.6.jar": {
+    "kind": "nested",
+    "sha256": "31dda15c205eb596d3b3449ef03f6af7363a6cd35b3da4bfe916b304f9e5337e",
+    "from": "create-1.21.1-6.0.10.jar",
+    "member": "META-INF/jarjar/flywheel-neoforge-1.21.1-1.0.6.jar"
+  },
+  "inner-ponder-neoforge-1.0.82+mc1.21.1.jar": {
+    "kind": "nested",
+    "sha256": "0cf4611ad853042b689ac386184c5bbe02950efcffddb49e5f604e82baddb0dc",
+    "from": "create-1.21.1-6.0.10.jar",
+    "member": "META-INF/jarjar/ponder-neoforge-1.0.82+mc1.21.1.jar"
+  },
+  "inner-registrate-mc1.21-1.3.0+67.jar": {
+    "kind": "nested",
+    "sha256": "510f4041c41739f1d8ea8850ab8364d3e3a5fada8529beed5d9f479e2523db52",
+    "from": "create-1.21.1-6.0.10.jar",
+    "member": "META-INF/jarjar/Registrate-MC1.21-1.3.0+67.jar"
+  },
+  "inner-taffy-1.1.5.jar": {
+    "kind": "nested",
+    "sha256": "dd89c3fd93a0377062f67575c12fa74bb8dcd842c1ea2929150f1a50db1e8532",
+    "from": "ldlib2-neoforge-1.21.1-2.2.44-all.jar",
+    "member": "META-INF/jarjar/taffy-1.1.5.jar"
+  },
+  "inner-yoga-1.0.0.jar": {
+    "kind": "nested",
+    "sha256": "bacd086489858ca9fcd438721c75373ce8deab5e9fead23425a42a16fe1dc9a7",
+    "from": "ldlib2-neoforge-1.21.1-2.2.44-all.jar",
+    "member": "META-INF/jarjar/yoga-1.0.0.jar"
+  },
+  "irons_spellbooks-1.21.1-3.16.3.jar": {
+    "kind": "api",
+    "sha256": "13d644474ddba4f8478b4ce68294687fd509c994b3f344a224142b102dbe6f73",
+    "url": "https://cursemaven.com/curse/maven/irons-spells-n-spellbooks-855414/8680204/irons-spells-n-spellbooks-855414-8680204.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/irons-spells-n-spellbooks/files/8680204",
+    "source": "curse.maven:irons-spells-n-spellbooks-855414:8680204"
+  },
+  "jade-1.21.1-neoforge-15.10.6.jar": {
+    "kind": "api",
+    "sha256": "276f1f65a20d04f536989c4f311949d770b52c440c23c2b904a08860f3c93810",
+    "url": "https://cdn.modrinth.com/data/nvQzSEkH/versions/eYz2YBGT/Jade-1.21.1-NeoForge-15.10.6.jar",
+    "source": "maven.modrinth:nvQzSEkH:eYz2YBGT",
+    "page": "https://modrinth.com/mod/nvQzSEkH/version/eYz2YBGT"
+  },
+  "jei-1.21.1-neoforge-19.64.0.455.jar": {
+    "kind": "api",
+    "sha256": "f7a9de3d7ee07eed8d293a1a1a0f6afaac556eb43c103523457bd07ebb551e7b",
+    "url": "https://cdn.modrinth.com/data/u6dRKJwZ/versions/iv3KiVkE/jei-1.21.1-neoforge-19.64.0.455.jar",
+    "source": "maven.modrinth:u6dRKJwZ:iv3KiVkE",
+    "page": "https://modrinth.com/mod/u6dRKJwZ/version/iv3KiVkE"
+  },
+  "kubejs-neoforge-2101.7.2-build.377.jar": {
+    "kind": "api",
+    "sha256": "43b656bc2d4ce867141abb828c9481f080a38585b99bcfa07e54732a4976a601",
+    "url": "https://cursemaven.com/curse/maven/kubejs-238086/8843626/kubejs-238086-8843626.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/kubejs/files/8843626",
+    "source": "curse.maven:kubejs-238086:8843626"
+  },
+  "ldlib2-neoforge-1.21.1-2.2.44-all.jar": {
+    "kind": "api",
+    "sha256": "301e115072e99b69bc8e9b7bc55c3093be66e92d275acfb62a3edc9831d28adc",
+    "url": "https://cdn.modrinth.com/data/B1CBVXHX/versions/s7Uru4V0/ldlib2-neoforge-1.21.1-2.2.44-all.jar",
+    "source": "maven.modrinth:B1CBVXHX:s7Uru4V0",
+    "page": "https://modrinth.com/mod/B1CBVXHX/version/s7Uru4V0"
+  },
+  "mek.jar": {
+    "kind": "api",
+    "sha256": "3a14697671a7958319845dd606646f14365d456d2d7480a9d5215da6b77667ca",
+    "url": "https://modmaven.dev/mekanism/Mekanism/1.21.1-10.7.18.84/Mekanism-1.21.1-10.7.18.84.jar"
+  },
+  "neovitae-1.21.1-1.1.48.jar": {
+    "kind": "api",
+    "sha256": "8422f61e3d72924c04894ee2ba8e28e642af33e7ac49cc20353f6efbd551f966",
+    "url": "https://cdn.modrinth.com/data/rvaW4C93/versions/EDggA1ka/neovitae-1.21.1-1.1.48.jar",
+    "source": "maven.modrinth:rvaW4C93:EDggA1ka",
+    "page": "https://modrinth.com/mod/rvaW4C93/version/EDggA1ka"
+  },
+  "nuclearcraftneohaul-1.21.1-0.10.10.jar": {
+    "kind": "api",
+    "sha256": "3e117e3356f0598494cc72418ce89da9157b3353c229e29ae4420b1c536bd99d",
+    "url": "https://cdn.modrinth.com/data/7hvoLzay/versions/TBpRjpDn/nuclearcraftneohaul-1.21.1-0.10.10.jar",
+    "source": "maven.modrinth:7hvoLzay:TBpRjpDn",
+    "page": "https://modrinth.com/mod/7hvoLzay/version/TBpRjpDn"
+  },
+  "placebo-1.21.1-9.9.4.jar": {
+    "kind": "api",
+    "sha256": "d8952c019d6e54befe37155bc9876985ec57bf73dd33872115c7a65ac6bceba0",
+    "url": "https://cdn.modrinth.com/data/tCkE8p2N/versions/B5zbSVlT/Placebo-1.21.1-9.9.4.jar",
+    "source": "maven.modrinth:tCkE8p2N:B5zbSVlT",
+    "page": "https://modrinth.com/mod/tCkE8p2N/version/B5zbSVlT"
+  },
+  "pneumaticcraft-repressurized-8.2.24+mc1.21.1.jar": {
+    "kind": "api",
+    "sha256": "03fa26883002b4252ec669a277b6fecf3367284e333a2165178fd236056f0b15",
+    "url": "https://cdn.modrinth.com/data/ncAcdgk7/versions/C6xCLJPt/pneumaticcraft-repressurized-8.2.24%2Bmc1.21.1.jar",
+    "source": "maven.modrinth:ncAcdgk7:C6xCLJPt",
+    "page": "https://modrinth.com/mod/ncAcdgk7/version/C6xCLJPt"
+  },
+  "revelationary-neoforge-1.5.2+1.21.1.jar": {
+    "kind": "api",
+    "sha256": "0ceb5741507117d10dd8e6364e317bc359c80c7c55fd2422fe04bbb44ba8bf9a",
+    "url": "https://cdn.modrinth.com/data/eXrl5E3G/versions/775bsBpl/revelationary-neoforge-1.5.2%2B1.21.1.jar",
+    "source": "maven.modrinth:eXrl5E3G:775bsBpl",
+    "page": "https://modrinth.com/mod/eXrl5E3G/version/775bsBpl"
+  },
+  "rhino-2101.2.8-build.91.jar": {
+    "kind": "api",
+    "sha256": "1d53d962aa4dac54bcbb4f998c1845980cf194318f1d6b1580ea6ac15cce5ef3",
+    "url": "https://cdn.modrinth.com/data/sk9knFPE/versions/SqkDvOLG/rhino-2101.2.8-build.91.jar",
+    "source": "maven.modrinth:sk9knFPE:SqkDvOLG",
+    "page": "https://modrinth.com/mod/sk9knFPE/version/SqkDvOLG"
+  },
+  "test-ae2wtlib_api-19.2.0.jar": {
+    "kind": "test",
+    "sha256": "b3db0454f743f2bc18ce68da540c6af5bb11288f931829a2950675585b4f1c03",
+    "from": "extendedae-1.21-2.2.42-neoforge.jar",
+    "member": "META-INF/jarjar/ae2wtlib_api-19.2.0.jar"
+  },
+  "test-dualcodecs-0.1.2.jar": {
+    "kind": "test",
+    "sha256": "0bddfcac4d409803a35cbbd5c7b74828f436357ad7b8980fcfbd5a1834c05feb",
+    "from": "immersiveengineering-1.21.1-12.4.2-194.jar",
+    "member": "META-INF/jarjar/DualCodecs-0.1.2.jar"
+  },
+  "thaumaturge-1.21.1-neoforge-1.1.0.jar": {
+    "kind": "api",
+    "sha256": "2671390136fad5ac9abd36797cb0a5a938967a5c32399442589bb7720d463900",
+    "url": "https://cursemaven.com/curse/maven/thaumaturge-1628024/9452543/thaumaturge-1628024-9452543.jar",
+    "source": "curse.maven:thaumaturge-1628024:9452543",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/thaumaturge/files/9452543"
+  },
+  "thaumicenergistics_ce-1.21.1-neoforge-2.7.4.6.jar": {
+    "kind": "api",
+    "sha256": "98168ea75eeb7c50d1aab5cf710f3fa82013b3765f7e04a348e20bcc31b9c46e",
+    "url": "https://cursemaven.com/curse/maven/thaumic-energistics-ce-1731454/9188731/thaumic-energistics-ce-1731454-9188731.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/thaumic-energistics-ce/files/9188731",
+    "source": "curse.maven:thaumic-energistics-ce-1731454:9188731"
+  },
+  "twilightforest-1.21.1-4.8.3345-universal.jar": {
+    "kind": "api",
+    "sha256": "493da16d10210f9f53a3c33b3d8fcb4ae9b14016ee420d753c894562bd9aba35",
+    "url": "https://cursemaven.com/curse/maven/the-twilight-forest-227639/7797302/the-twilight-forest-227639-7797302.jar",
+    "page": "https://www.curseforge.com/minecraft/mc-mods/the-twilight-forest/files/7797302",
+    "source": "curse.maven:the-twilight-forest-227639:7797302"
+  }
+}

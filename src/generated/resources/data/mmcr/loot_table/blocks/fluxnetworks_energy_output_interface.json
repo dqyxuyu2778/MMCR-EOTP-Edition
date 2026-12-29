@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "fluxnetworks"
+    }
+  ],
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "functions": [
+            {
+              "function": "minecraft:copy_components",
+              "include": [
+                "fluxnetworks:device_config",
+                "fluxnetworks:stored_energy",
+                "minecraft:custom_data"
+              ],
+              "source": "block_entity"
+            }
+          ],
+          "name": "mmcr:fluxnetworks_energy_output_interface"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "mmcr:blocks/fluxnetworks_energy_output_interface"
+}

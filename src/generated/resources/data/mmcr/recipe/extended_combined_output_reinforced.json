@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mmcr:extended_combined_output_advanced"
+    },
+    {
+      "item": "mmcr:modularium"
+    },
+    {
+      "tag": "c:nether_stars"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:extended_combined_output_reinforced"
+  }
+}

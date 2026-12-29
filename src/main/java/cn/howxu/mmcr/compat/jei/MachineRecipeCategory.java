@@ -1,0 +1,906 @@
+package cn.howxu.mmcr.compat.jei;
+
+import dev.eotp.edition.botanical.BotanicalJeiGroups;
+import dev.eotp.edition.integration.mining.client.ExcavatorChanceOverlay;
+import dev.eotp.edition.integration.mining.client.MiningJei;
+import dev.mmcrextra.Integrations;
+import dev.mmcrextra.api.client.jei.RecipePages;
+import dev.mmcrextra.integration.client.jei.AuraJei;
+import dev.mmcrextra.integration.client.jei.ExtraRecipeMetadata;
+import cn.howxu.mmcr.api.machine.MachineDefinitions;
+import cn.howxu.mmcr.api.recipe.MachineRecipe;
+import cn.howxu.mmcr.api.recipe.requirement.FluidRequirement;
+import cn.howxu.mmcr.api.recipe.requirement.ItemRequirement;
+import cn.howxu.mmcr.api.recipe.requirement.LevelRequirement;
+import cn.howxu.mmcr.api.recipe.requirement.StageRequirement;
+import cn.howxu.mmcr.compat.ae2lt.LightningRequirement;
+import cn.howxu.mmcr.compat.ae2lt.client.LightningJeiDisplay;
+import cn.howxu.mmcr.compat.mekanism.MekanismRecipeTypes;
+import cn.howxu.mmcr.client.render.FluidGuiRenderer;
+import cn.howxu.mmcr.compat.jei.recipe.LevelRecipeLine;
+import cn.howxu.mmcr.compat.jei.recipe.EnvironmentRecipeLine;
+import cn.howxu.mmcr.compat.jei.recipe.RecipeText;
+import cn.howxu.mmcr.compat.jei.recipe.layout.FixedRecipeLayout;
+import cn.howxu.mmcr.internal.client.RecipeInformationRegistry;
+import cn.howxu.mmcr.registry.ModBlocks;
+import cn.howxu.mmcr.util.ReadableNumber;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.builder.IRecipeSlotBuilder;
+import mezz.jei.api.gui.builder.ITooltipBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.drawable.IScalableDrawable;
+import mezz.jei.api.runtime.IIngredientManager;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.gui.widgets.IRecipeExtrasBuilder;
+import mezz.jei.api.constants.VanillaTypes;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.ingredients.IIngredientRenderer;
+import mezz.jei.api.ingredients.IIngredientType;
+import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.RecipeType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.StringSplitter;
+import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.locale.Language;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.chat.FormattedText;
+import net.minecraft.network.chat.Style;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.neoforged.neoforge.fluids.FluidStack;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.util.List;
+import java.util.stream.Stream;
+import java.util.Comparator;
+import java.util.Optional;
+import java.util.Map;
+import java.util.HashMap;
+import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
+
+/**
+ * JEI category for MMCR machine recipes.
+ *
+ * @author howxu <dev@howxu.cn>
+ */
+public final class MachineRecipeCategory implements IRecipeCategory<MachineRecipeDisplay> {
+
+    private static final boolean AURA_DETAILS = Integrations.has("thaumaturge");
+    private static final boolean BOTANICAL_LAYOUTS = Integrations.revived();
+    private static final int FLUID_SLOT_CAPACITY = 1000;
+    private static final float TEXT_SCALE = RecipeText.SCALE;
+    private static final int TEXT_LINE_SPACING = MachineRecipeLayout.TEXT_LINE_SPACING;
+    private static final float SMART_INTERFACE_TEXT_SCALE = 0.85F;
+    private static final int SMART_INTERFACE_LINE_SPACING = MachineRecipeLayout.TEXT_LINE_SPACING;
+    static final int ITEM_OVERLAY_X = 0;
+    static final int ITEM_OVERLAY_Y = 0;
+    static final float ITEM_OVERLAY_SCALE = 0.6F;
+    private static final IIngredientRenderer<FluidStack> FULL_FLUID_RENDERER = new IIngredientRenderer<>() {
+        @Override
+        public void render(GuiGraphics guiGraphics, FluidStack fluid) {
+            FluidGuiRenderer.drawFluid(guiGraphics, fluid, 0, 0, 16, 16);
+        }
+
+        @Override
+        @Deprecated(forRemoval = true)
+        public List<Component> getTooltip(FluidStack ingredient, TooltipFlag tooltipFlag) {
+            return fluidTooltip(ingredient);
+        }
+
+        @Override
+        public List<Component> getTooltip(FluidStack ingredient, Item.TooltipContext tooltipContext,
+                @Nullable Player player, TooltipFlag tooltipFlag) {
+            return fluidTooltip(ingredient);
+        }
+    };
+
+    private final Component title;
+    private final RecipeType<MachineRecipeDisplay> recipeType;
+    private final IDrawable icon;
+    private final Map<ResourceLocation, IDrawable> slotBackgrounds = new HashMap<>();
+    private final Map<ResourceLocation, IDrawable> detailIcons = new HashMap<>();
+    private final IGuiHelper guiHelper;
+
+    private final ResourceLocation poolId;
+    private final TemplatePages.Cache templatePages = new TemplatePages.Cache();
+    private final IIngredientManager ingredients;
+
+    public MachineRecipeCategory(IGuiHelper guiHelper, ResourceLocation poolId, ResourceLocation iconMachineId, IIngredientManager ingredients) {
+        this.guiHelper = guiHelper;
+        this.poolId = poolId;
+        this.ingredients = ingredients;
+        this.title = Component.translatable(poolId.toLanguageKey("recipe_pool"));
+        this.recipeType = JeiMachineRecipeTypes.forPool(poolId);
+        this.icon = guiHelper.createDrawableItemLike(ModBlocks.controllerFor(iconMachineId).get());
+    }
+
+    @Override
+    public @NotNull RecipeType<MachineRecipeDisplay> getRecipeType() {
+        return recipeType;
+    }
+
+    @Override
+    public @NotNull Component getTitle() {
+        return title;
+    }
+
+    @Override
+    public int getWidth() {
+        var frame = TemplatePages.frame(poolId);
+        if (frame != null) return frame.width();
+        var custom = RecipePages.layout(poolId);
+        int width = MachineRecipeLayout.CATEGORY_WIDTH;
+        return custom == null ? width : custom.width(width);
+    }
+
+    public IScalableDrawable pageBackground() {
+        var frame = TemplatePages.frame(poolId);
+        if (frame != null) return JeiRecipeBackground.INSTANCE;
+        var layout = FixedRecipeLayout.forPool(poolId);
+        IScalableDrawable background = layout == null ? JeiRecipeBackground.INSTANCE : layout.background();
+        var custom = RecipePages.layout(poolId);
+        if (custom != null) return custom.background(background);
+        var theme = cn.howxu.mmcr.client.ui.UiTemplates.select(poolId, poolId, null);
+        var texture = theme.view().texture("jei_background", null);
+        if (texture == null || theme.nativePage() || RecipePages.page(poolId, null) != null) return background;
+        return JeiRecipeBackground.fixed(texture, getWidth(), getHeight());
+    }
+
+    @Override
+    public int getHeight() {
+        var frame = TemplatePages.frame(poolId);
+        if (frame != null) return frame.height();
+        var layout = FixedRecipeLayout.forPool(poolId);
+        int height = layout != null ? layout.height()
+                : Math.max(MachineRecipeLayout.categoryHeight((int) Minecraft.getInstance().getWindow().getGuiScale()),
+                        JeiRuntimeReloader.environmentHeight(poolId));
+        var custom = RecipePages.layout(poolId);
+        return custom == null ? ExtraRecipeMetadata.fitIndustrialHeight(poolId, height) : custom.height(height);
+    }
+
+    @Override
+    public @Nullable IDrawable getIcon() {
+        return icon;
+    }
+
+    @Override
+    public void setRecipe(IRecipeLayoutBuilder builder, MachineRecipeDisplay recipe, IFocusGroup focuses) {
+        var page = templatePages.resolve(poolId, recipe, this);
+        if (page != null) {
+            int width = getWidth(), height = getHeight();
+            if (page instanceof TemplateRecipePage || page.matches(poolId, recipe, width, height)) {
+                page.setRecipe(builder, recipe, focuses, width, height);
+                return;
+            }
+        }
+        var fixed = FixedRecipeLayout.forPool(recipe.recipePoolId());
+        if (fixed == null) {
+            setRecipe(builder, recipe, MachineRecipeLayout.forDisplay(recipe), Minecraft.getInstance().font::width);
+            return;
+        }
+        fixed.setRecipe(builder, recipe, (slot, input) -> addEntry(builder, recipe, slot, input));
+        indexRecipe(builder, recipe);
+    }
+
+    void setRecipe(IRecipeLayoutBuilder builder, MachineRecipeDisplay recipe, MachineRecipeLayout layout,
+                   ToIntFunction<Component> textWidth) {
+        addRegion(builder, recipe, layout.inputs(), true);
+        addRegion(builder, recipe, layout.outputs(), false);
+        addLevelRequirementSlots(builder, layout, recipe, textWidth);
+        indexRecipe(builder, recipe);
+        builder.moveRecipeTransferButton(layout.transferButtonX(), layout.transferButtonY() - 3);
+    }
+
+    static void indexRecipe(IRecipeLayoutBuilder builder, MachineRecipeDisplay recipe) {
+        addTransferSlots(builder, recipe);
+        RecipeDetails.providers().forEach(provider -> provider.index(builder, recipe));
+    }
+
+    @Override
+    public void createRecipeExtras(IRecipeExtrasBuilder builder, MachineRecipeDisplay recipe, IFocusGroup focuses) {
+        var page = templatePages.resolve(poolId, recipe, this);
+        if (page != null) {
+            int width = getWidth(), height = getHeight();
+            if (page instanceof TemplateRecipePage || page.matches(poolId, recipe, width, height)) {
+                page.createRecipeExtras(builder, recipe, focuses, width, height);
+                return;
+            }
+        }
+        ExtraRecipeMetadata.compactExtras(builder, recipe);
+        var fixed = FixedRecipeLayout.forPool(recipe.recipePoolId());
+        if (fixed != null) {
+            fixed.addExtras(builder, recipe, guiHelper, ingredients, compactLines(recipe, fixed.textRows()));
+            return;
+        }
+        MachineRecipeLayout layout = MachineRecipeLayout.forDisplay(recipe);
+        if (layout.arrow() != null) {
+            addRecipeArrow(builder, guiHelper, layout.arrow());
+        }
+        if (!layout.metadataPages().isEmpty()) {
+            var slots = builder.getRecipeSlots().getSlots().stream()
+                    .filter(slot -> slot.getSlotName().filter(name -> name.startsWith("mmcr_details_")).isPresent())
+                    .toList();
+            var widget = new MachineRecipeMetadataWidget(this, recipe, layout, slots);
+            builder.addSlottedWidget(widget, slots);
+            builder.addGuiEventListener(widget);
+        } else {
+            int row = 0;
+            for (var condition : recipe.recipe().environmentRequirements()) {
+                new EnvironmentRecipeLine(condition).addBig(builder, layout.environmentRow(recipe, row++));
+            }
+        }
+    }
+
+    static void addRecipeArrow(IRecipeExtrasBuilder builder, IGuiHelper guiHelper, RecipeSlotLayout.Arrow arrow) {
+        boolean vertical = arrow.height() > arrow.width();
+        IDrawable drawable = new RecipeArrowDrawable(guiHelper.createAnimatedRecipeArrow(200), vertical);
+        builder.addDrawableWidget(drawable).setPosition(arrow.x(), arrow.y());
+    }
+
+    @Override
+    public void draw(MachineRecipeDisplay recipe, IRecipeSlotsView recipeSlotsView, GuiGraphics guiGraphics, double mouseX, double mouseY) {
+        var page = templatePages.resolve(poolId, recipe, this);
+        if (page != null) {
+            int width = getWidth(), height = getHeight();
+            if (page instanceof TemplateRecipePage || page.matches(poolId, recipe, width, height)) {
+                page.draw(recipe, recipeSlotsView, guiGraphics, mouseX, mouseY, width, height);
+                return;
+            }
+        }
+        if (FixedRecipeLayout.forPool(recipe.recipePoolId()) != null) return;
+        MachineRecipeLayout layout = MachineRecipeLayout.forDisplay(recipe);
+        drawTextEntries(recipe, layout.inputs(), true, guiGraphics);
+        drawTextEntries(recipe, layout.outputs(), false, guiGraphics);
+        if (layout.metadataPages().isEmpty()) drawMetadata(recipe, layout, guiGraphics);
+    }
+
+    void drawMetadata(MachineRecipeDisplay recipe, MachineRecipeLayout layout, GuiGraphics guiGraphics) {
+        long gameTime = Minecraft.getInstance().level == null ? 0L : Minecraft.getInstance().level.getGameTime();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0F);
+        int textX = (int) (layout.durationTextX() / TEXT_SCALE);
+        guiGraphics.drawString(Minecraft.getInstance().font,
+                RecipeText.duration(recipe.durationTicks()),
+                textX, (int) (layout.durationTextY() / TEXT_SCALE), 0xFF404040, false);
+
+        int y = layout.durationTextY() + TEXT_LINE_SPACING;
+        for (EnergyIngredient energy : recipe.energyInputs()) {
+            guiGraphics.drawString(Minecraft.getInstance().font,
+                    RecipeText.energy(energy, recipe.durationTicks()),
+                    textX, (int) (y / TEXT_SCALE), 0xFF404040, false);
+            y += TEXT_LINE_SPACING;
+        }
+        for (EnergyIngredient energy : recipe.energyOutputs()) {
+            guiGraphics.drawString(Minecraft.getInstance().font,
+                    RecipeText.energy(energy, recipe.durationTicks()),
+                    textX, (int) (y / TEXT_SCALE), 0xFF404040, false);
+            y += TEXT_LINE_SPACING;
+        }
+        int width = (int) ((getWidth() - layout.durationTextX() * 2) / TEXT_SCALE);
+        for (var row : layout.detailRows()) {
+            drawDetail(row, guiGraphics, textX, (int) (y / TEXT_SCALE), width);
+            y += TEXT_LINE_SPACING;
+        }
+        for (var row : layout.manaRows()) {
+            var detail = JeiIngredientAdapterRegistry.get(row.entry().typeId()).orElseThrow().detailRow(row.entry());
+            drawDetail(detail, guiGraphics, textX, (int) (row.y() / TEXT_SCALE), width);
+        }
+        Component hostRequirement = hostRequirementComponent(recipe, gameTime);
+        if (!hostRequirement.getString().isEmpty()) {
+            y = layout.hostRequirementTextY();
+            guiGraphics.drawString(Minecraft.getInstance().font, hostRequirement, textX,
+                    (int) (y / TEXT_SCALE), 0xFF404040, false);
+            y += TEXT_LINE_SPACING;
+        }
+        int levelRow = 0;
+        for (var level : sortedLevelRequirements(recipe.recipe())) {
+            LevelRecipeLine.drawBigLabel(guiGraphics, level, layout.durationTextX(), layout.transferButtonX() - 2,
+                    layout.levelRequirementSlotY(recipe, levelRow++));
+        }
+        drawStageRequirementLabels(recipe, layout, guiGraphics, textX);
+        y = layout.smartInterfaceTextY(recipe);
+        guiGraphics.pose().popPose();
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().scale(SMART_INTERFACE_TEXT_SCALE, SMART_INTERFACE_TEXT_SCALE, 1.0F);
+        textX = (int) (layout.durationTextX() / SMART_INTERFACE_TEXT_SCALE);
+        for (MachineRecipeDisplay.SmartInterfaceDisplay smartInterface : recipe.smartInterfaceInputs()) {
+            guiGraphics.drawString(Minecraft.getInstance().font, smartInterface.label(),
+                    textX, (int) (y / SMART_INTERFACE_TEXT_SCALE), 0xFF404040, false);
+            y += SMART_INTERFACE_LINE_SPACING;
+        }
+        for (MachineRecipeDisplay.SmartInterfaceDisplay smartInterface : recipe.smartInterfaceOutputs()) {
+            guiGraphics.drawString(Minecraft.getInstance().font, smartInterface.label(),
+                    textX, (int) (y / SMART_INTERFACE_TEXT_SCALE), 0xFF404040, false);
+            y += SMART_INTERFACE_LINE_SPACING;
+        }
+        guiGraphics.pose().popPose();
+        drawSourceTextLines(layout, guiGraphics);
+        drawRecipeInformation(recipe, layout, guiGraphics);
+        ExtraRecipeMetadata.draw(recipe, layout, guiGraphics);
+    }
+
+    private void drawDetail(RecipeDetails.Row row, GuiGraphics guiGraphics, int x, int y, int width) {
+        if (row.renderer() != null) {
+            row.renderer().draw(guiGraphics, x, y, width);
+            return;
+        }
+        var font = Minecraft.getInstance().font;
+        var icon = row.icon() == null ? null : detailIcons.computeIfAbsent(row.icon(), key ->
+                BuiltInRegistries.ITEM.containsKey(key) ? guiHelper.createDrawableItemLike(BuiltInRegistries.ITEM.get(key)) : null);
+        if (icon != null) {
+            float scale = (float) font.lineHeight / icon.getHeight();
+            guiGraphics.pose().pushPose();
+            guiGraphics.pose().translate(x, y, 0F);
+            guiGraphics.pose().scale(scale, scale, 1F);
+            icon.draw(guiGraphics, 0, 0);
+            guiGraphics.pose().popPose();
+            x += (int) (icon.getWidth() * scale) + 2;
+        }
+        guiGraphics.drawString(font, row.label(), x, y, 0xFF404040, false);
+    }
+
+    private void drawRecipeInformation(MachineRecipeDisplay recipe, MachineRecipeLayout layout,
+                                       GuiGraphics guiGraphics) {
+        List<Component> information = RecipeInformationRegistry.componentsFor(
+                recipe.recipePoolId(), recipe.recipeId());
+        int lineCount = Math.min(information.size(), layout.informationLineCapacity(recipe, getHeight()));
+        if (lineCount == 0) return;
+
+        var font = Minecraft.getInstance().font;
+        int margin = layout.durationTextX();
+        int maxTextWidth = (int) ((getWidth() - margin * 2) / TEXT_SCALE);
+        int textX = (int) (margin / TEXT_SCALE);
+        int y = layout.informationTextY(recipe);
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0F);
+        for (int index = 0; index < lineCount; index++) {
+            var lines = font.split(information.get(index), maxTextWidth);
+            if (!lines.isEmpty()) {
+                guiGraphics.drawString(font, lines.getFirst(), textX, (int) (y / TEXT_SCALE), 0xFF404040, false);
+            }
+            y += TEXT_LINE_SPACING;
+        }
+        guiGraphics.pose().popPose();
+    }
+
+    @Override
+    public void getTooltip(ITooltipBuilder tooltip, MachineRecipeDisplay recipe, IRecipeSlotsView recipeSlotsView, double mouseX, double mouseY) {
+        var page = templatePages.resolve(poolId, recipe, this);
+        if (page != null) {
+            int width = getWidth(), height = getHeight();
+            if (page instanceof TemplateRecipePage || page.matches(poolId, recipe, width, height)) {
+                page.getTooltip(tooltip, recipe, recipeSlotsView, mouseX, mouseY, width, height);
+                return;
+            }
+        }
+        if (FixedRecipeLayout.forPool(recipe.recipePoolId()) != null) return;
+        MachineRecipeLayout layout = MachineRecipeLayout.forDisplay(recipe);
+        if (layout.metadataPages().isEmpty()) {
+            metadataTooltip(tooltip, recipe, layout, mouseX, mouseY);
+        }
+    }
+
+    void metadataTooltip(ITooltipBuilder tooltip, MachineRecipeDisplay recipe, MachineRecipeLayout layout,
+                         double mouseX, double mouseY) {
+        var custom = RecipePages.layout(recipe.recipePoolId());
+        if (custom != null && custom.metadataTooltip(tooltip, recipe, layout, mouseX, mouseY)) return;
+        if (mouseX >= layout.durationTextX() && mouseX < MachineRecipeLayout.CATEGORY_WIDTH - layout.durationTextX()) {
+            double offset = mouseY - layout.stressTextY(recipe);
+            if (offset >= 0 && offset < layout.detailRows().size() * TEXT_LINE_SPACING) {
+                var lines = layout.detailRows().get((int) offset / TEXT_LINE_SPACING).tooltip();
+                if (AURA_DETAILS) lines = AuraJei.at(lines, mouseX - layout.durationTextX());
+                if (!lines.isEmpty()) { tooltip.addAll(lines); return; }
+            }
+        }
+        for (var row : layout.manaRows()) {
+            if (mouseX >= row.x() && mouseX < row.x() + row.width() && mouseY >= row.y() && mouseY < row.y() + row.height()) {
+                var detail = JeiIngredientAdapterRegistry.get(row.entry().typeId()).orElseThrow().detailRow(row.entry());
+                if (!detail.tooltip().isEmpty()) { tooltip.addAll(detail.tooltip()); return; }
+            }
+        }
+        sourceTooltip(layout, mouseX, mouseY)
+                .or(() -> smartInterfaceTooltip(recipe, layout, mouseX, mouseY)).ifPresent(tooltip::add);
+        ExtraRecipeMetadata.appendTooltip(tooltip, recipe, layout, mouseX, mouseY);
+    }
+
+    @Override
+    public @Nullable ResourceLocation getRegistryName(MachineRecipeDisplay recipe) {
+        return recipe.recipeId();
+    }
+
+    private RecipeText compactDetail(RecipeDetails.Row row) {
+        return new RecipeText((graphics, x, y, width) -> drawDetail(row, graphics, x, y, width), row.tooltip());
+    }
+
+    List<RecipeText> compactLines(MachineRecipeDisplay recipe, int limit) {
+        Stream<RecipeText> metadata = Stream.of(
+                Stream.of(new RecipeText(RecipeText.duration(recipe.durationTicks()))),
+                RecipeDetails.rows(recipe).stream().map(this::compactDetail),
+                recipe.entries().stream().flatMap(entry -> JeiIngredientAdapterRegistry.get(entry.typeId()).stream()
+                        .flatMap(adapter -> {
+                            var detail = adapter.detailRow(entry);
+                            if (detail != null) return Stream.of(compactDetail(detail));
+                            var style = adapter.slotStyle();
+                            return entry.isTextOnly() && style != null && style.headerText()
+                                    ? Stream.of(new RecipeText((Component) entry.ingredient())) : Stream.<RecipeText>empty();
+                        })),
+                recipe.requiredHostIds().isEmpty() ? Stream.<RecipeText>empty() : Stream.of(new RecipeText(
+                        () -> hostRequirementComponent(recipe, gameTime()), null)),
+                recipe.recipe().environmentRequirements().stream().map(condition -> new RecipeText(new EnvironmentRecipeLine(condition), List.of())),
+                sortedLevelRequirements(recipe.recipe()).stream().map(level -> new RecipeText(LevelRecipeLine.of(level), List.of())),
+                recipe.recipe().stageRequirements().stream().map(stage -> new RecipeText(stageRequirementLabel(stage))),
+                Stream.concat(recipe.smartInterfaceInputs().stream(), recipe.smartInterfaceOutputs().stream())
+                        .map(smart -> new RecipeText(smart::label, smart.tooltip())),
+                RecipeInformationRegistry.componentsFor(recipe.recipePoolId(), recipe.recipeId()).stream().map(RecipeText::new)
+        ).flatMap(stream -> stream);
+        var lines = metadata.limit(limit).toList();
+        var pool = recipe.recipePoolId();
+        return BOTANICAL_LAYOUTS && BotanicalJeiGroups.routed(pool)
+                ? BotanicalJeiGroups.typed(lines, pool, recipe.durationTicks(), limit) : lines;
+    }
+
+    private static long gameTime() {
+        var level = Minecraft.getInstance().level;
+        return level == null ? 0 : level.getGameTime();
+    }
+
+    static String inputOverlayText(float consumeChance, String language) {
+        if (consumeChance == 0F) return language.startsWith("zh") ? "不消耗" : "Keep";
+        return consumeChance < 1F ? Math.round(consumeChance * 100F) + "%" : "";
+    }
+
+    private static String outputOverlayText(MachineRecipeDisplay recipe, float chance) {
+        if (!MachineRecipeDisplay.VEIN_PAGES || !(MiningJei.ore(recipe.recipeId()) || MiningJei.well(recipe.recipeId()))) {
+            return outputOverlayText(chance);
+        }
+        if (chance >= 1) return "100%";
+        if (chance > 0 && chance < .0001F) return "<0.01%";
+        return BigDecimal.valueOf(chance * 100D).setScale(2, RoundingMode.HALF_UP)
+                .stripTrailingZeros().toPlainString() + "%";
+    }
+
+    static String outputOverlayText(float chance) {
+        return chance < 1F ? Math.round(chance * 100F) + "%" : "";
+    }
+
+    static void addLevelRequirementSlots(IRecipeLayoutBuilder builder, MachineRecipeLayout layout,
+            MachineRecipeDisplay recipe, ToIntFunction<Component> labelWidth) {
+        int index = 0;
+        for (LevelRequirement requirement : sortedLevelRequirements(recipe.recipe())) {
+            var line = LevelRecipeLine.of(requirement);
+            line.bind(builder, layout.durationTextX(), layout.transferButtonX() - 2, layout.levelRequirementSlotY(recipe, index),
+                    labelWidth.applyAsInt(line.label()), "mmcr_details_level_" + index++);
+        }
+    }
+
+    private static void drawStageRequirementLabels(MachineRecipeDisplay recipe, MachineRecipeLayout layout,
+            GuiGraphics guiGraphics, int textX) {
+        int y = layout.stageRequirementTextY(recipe);
+        for (StageRequirement requirement : recipe.recipe().stageRequirements()) {
+            guiGraphics.drawString(Minecraft.getInstance().font, stageRequirementLabel(requirement), textX,
+                    (int) (y / TEXT_SCALE), 0xFF404040, false);
+            y += TEXT_LINE_SPACING;
+        }
+    }
+
+    static Component stageRequirementLabel(StageRequirement requirement) {
+        return Component.translatable("jei.mmcr.machine_recipe.minimum_stage", requirement.minStage());
+    }
+
+    static Component hostRequirementComponent(MachineRecipeDisplay recipe, long gameTime) {
+        if (recipe.requiredHostIds().isEmpty()) return Component.empty();
+        List<ResourceLocation> hostIds = List.copyOf(recipe.requiredHostIds());
+        int index = (int) ((gameTime / 20) % hostIds.size());
+        ResourceLocation hostId = hostIds.get(index);
+        var registration = MachineDefinitions.getRegistration(hostId);
+        Component hostName = registration == null ? Component.literal(hostId.toString()) : registration.displayName();
+        return Component.translatable("jei.mmcr.machine_recipe.required_host", hostName);
+    }
+
+    private static List<LevelRequirement> sortedLevelRequirements(MachineRecipe recipe) {
+        return recipe.levelRequirements().stream()
+                .sorted(Comparator.comparing((LevelRequirement requirement) -> requirement.typeId().toString())
+                        .thenComparing(requirement -> requirement.levelId().toString()))
+                .toList();
+    }
+
+    private void addRegion(IRecipeLayoutBuilder builder, MachineRecipeDisplay recipe,
+            MachineRecipeLayout.RegionPlan region, boolean input) {
+        for (MachineRecipeLayout.SlotPlan slot : region.slots()) {
+            addEntry(builder, recipe, slot, input);
+        }
+    }
+
+    private void addEntry(IRecipeLayoutBuilder builder, MachineRecipeDisplay recipe,
+            MachineRecipeLayout.SlotPlan slot, boolean input) {
+        Optional<JeiDisplayEntry> entry = displayEntry(recipe, slot.entry(), input);
+        var style = entry.flatMap(value -> JeiIngredientAdapterRegistry.get(value.typeId())).map(JeiIngredientAdapter::slotStyle).orElse(null);
+        IRecipeSlotBuilder jeiSlot = builder.addSlot(style != null && style.indexed() ? entry.orElseThrow().role()
+                : RecipeIngredientRole.RENDER_ONLY, slot.x(), slot.y());
+        if (style == null || style.background() == null) jeiSlot.setStandardSlotBackground();
+        else jeiSlot.setBackground(slotBackgrounds.computeIfAbsent(style.background(),
+                key -> guiHelper.drawableBuilder(key, 0, 0, 18, 18).setTextureSize(18, 18).build()), -1, -1);
+        if (entry.isPresent()) fillEntry(jeiSlot, recipe, slot.entry(), entry.get(), input);
+    }
+
+    /** All layouts use the same stack components, overlays, fluid renderer and hover text. */
+    static void fillEntry(IRecipeSlotBuilder jeiSlot, MachineRecipeDisplay recipe,
+            MachineRecipeLayout.EntryPlan plan, JeiDisplayEntry entry, boolean input) {
+        if (entry.typeId().equals(ItemRequirement.TYPE.id())) {
+            addItem(jeiSlot, recipe, plan, input);
+        } else if (entry.typeId().equals(FluidRequirement.TYPE.id())) {
+            addFluid(jeiSlot, recipe, plan, entry, input);
+        } else {
+            addGeneric(jeiSlot, entry);
+        }
+    }
+
+    private static Optional<JeiDisplayEntry> displayEntry(MachineRecipeDisplay recipe,
+            MachineRecipeLayout.EntryPlan plan, boolean input) {
+        if (plan.displayEntry() != null) return Optional.of(plan.displayEntry());
+        var type = switch (plan.kind()) {
+            case ITEM -> VanillaTypes.ITEM_STACK;
+            case FLUID -> NeoForgeTypes.FLUID_STACK;
+            case CHEMICAL -> null;
+            case GENERIC, TEXT -> null;
+        };
+        return recipe.entries().stream()
+                .filter(entry -> entry.role() == (input ? RecipeIngredientRole.INPUT : RecipeIngredientRole.OUTPUT))
+                .filter(entry -> plan.kind() == MachineRecipeLayout.Kind.CHEMICAL
+                        ? entry.typeId().equals(MekanismRecipeTypes.CHEMICAL) : entry.ingredientType() == type)
+                .skip(plan.index())
+                .findFirst();
+    }
+
+    @SuppressWarnings({"rawtypes", "unchecked"})
+    static void addGeneric(IRecipeSlotBuilder slot, JeiDisplayEntry entry) {
+        if (entry.isTextOnly()) {
+            slot.addRichTooltipCallback((view, tooltip) -> tooltip.add((Component) entry.ingredient()));
+            return;
+        }
+        var adapter = JeiIngredientAdapterRegistry.get(entry.typeId()).orElse(null);
+        String quantity = adapter == null ? null : adapter.quantityOverlay(entry);
+        if (quantity != null) {
+            boolean input = entry.role() == RecipeIngredientRole.INPUT;
+            setItemOverlay(slot, input ? inputOverlayText(entry.chance(), selectedLanguage()) : outputOverlayText(entry.chance()), quantity);
+            slot.addRichTooltipCallback((view, tooltip) -> {
+                adapter.quantityTooltip(entry).ifPresent(tooltip::add);
+                if (input) appendConsumeChanceTooltip(tooltip, entry.chance(), true);
+                else appendOutputChanceTooltip(tooltip, entry.chance());
+            });
+        } else if (entry.ingredientType() == VanillaTypes.ITEM_STACK) {
+            setItemOverlay(slot, entry.role() == RecipeIngredientRole.INPUT ? inputOverlayText(entry.chance(), selectedLanguage())
+                    : outputOverlayText(entry.chance()), itemQuantityText(entry.exactAmount()));
+        } else {
+            setQuantityOverlay(slot, entry.ingredientType() == NeoForgeTypes.FLUID_STACK
+                    ? fluidQuantityText(entry.count()) : itemQuantityText(entry.exactAmount()));
+        }
+        if (entry.renderer() != null) {
+            slot.setCustomRenderer((IIngredientType) entry.ingredientType(), entry.renderer());
+        } else if (entry.ingredientType() == NeoForgeTypes.FLUID_STACK) {
+            slot.setCustomRenderer(NeoForgeTypes.FLUID_STACK, FULL_FLUID_RENDERER);
+        }
+        if (entry.ingredient() instanceof List<?> ingredients) {
+            slot.addIngredients((IIngredientType) entry.ingredientType(), ingredients);
+            return;
+        }
+        slot.addIngredient((IIngredientType) entry.ingredientType(), entry.ingredient());
+    }
+
+    private static void drawTextEntries(MachineRecipeDisplay recipe, MachineRecipeLayout.RegionPlan region,
+            boolean input, GuiGraphics guiGraphics) {
+        for (MachineRecipeLayout.SlotPlan slot : region.slots()) {
+            if (slot.entry().kind() != MachineRecipeLayout.Kind.TEXT) continue;
+            displayEntry(recipe, slot.entry(), input).ifPresent(entry -> guiGraphics.drawString(Minecraft.getInstance().font,
+                    (Component) entry.ingredient(), slot.x(), slot.y() + 4, 0xFF404040, false));
+        }
+    }
+
+    private static void drawSourceTextLines(MachineRecipeLayout layout, GuiGraphics guiGraphics) {
+        var font = Minecraft.getInstance().font;
+        guiGraphics.pose().pushPose();
+        guiGraphics.pose().scale(TEXT_SCALE, TEXT_SCALE, 1.0F);
+        for (MachineRecipeLayout.TextPlan line : layout.sourceTextLines()) {
+            guiGraphics.drawString(font, Language.getInstance().getVisualOrder(sourceTextLine(line, font.getSplitter())),
+                    (int) (line.x() / TEXT_SCALE), (int) (line.y() / TEXT_SCALE), 0xFF404040, false);
+        }
+        guiGraphics.pose().popPose();
+    }
+
+    static FormattedText sourceTextLine(MachineRecipeLayout.TextPlan line, StringSplitter splitter) {
+        return splitter.headByWidth((Component) line.entry().ingredient(), (int) (line.width() / TEXT_SCALE), Style.EMPTY);
+    }
+
+    static Optional<Component> sourceTooltip(MachineRecipeLayout layout, double mouseX, double mouseY) {
+        return layout.sourceTextLines().stream().filter(line -> line.contains(mouseX, mouseY))
+                .map(line -> (Component) line.entry().ingredient()).findFirst();
+    }
+
+    private static void addTransferSlots(IRecipeLayoutBuilder builder, MachineRecipeDisplay recipe) {
+        for (MachineRecipeDisplay.FluidInputDisplay fluidDisplay : recipe.fluidInputs()) {
+            IRecipeSlotBuilder slot = builder.addInputSlot(-1000, -1000);
+            if (fluidDisplay.ingredient() == null) continue;
+            int amount = fluidDisplay.amount();
+            for (FluidStack fluid : fluidDisplay.ingredient().getStacks()) {
+                slot.addFluidStack(fluid.getFluid(), amount);
+            }
+        }
+        for (MachineRecipeDisplay.ItemInputDisplay item : recipe.itemInputs()) {
+            IRecipeSlotBuilder slot = builder.addInputSlot(-1000, -1000);
+            addActualItem(slot, item);
+        }
+        for (MachineRecipeDisplay.FluidOutputDisplay output : recipe.fluidOutputs()) {
+            FluidStack fluid = output.stack();
+            builder.addOutputSlot(-1000, -1000)
+                    .addFluidStack(fluid.getFluid(), fluid.getAmount(), fluid.getComponentsPatch());
+        }
+        var illustration = RecipePages.illustration(recipe.recipeId());
+        for (MachineRecipeDisplay.ItemOutputDisplay output : recipe.itemOutputs()) {
+            if (illustration != null && illustration.equals(BuiltInRegistries.ITEM.getKey(output.stack().getItem()))) continue;
+            builder.addOutputSlot(-1000, -1000).addItemStack(output.stack());
+        }
+        for (JeiDisplayEntry entry : recipe.entries()) {
+            if (entry.typeId().equals(ItemRequirement.TYPE.id())
+                    || entry.typeId().equals(FluidRequirement.TYPE.id())) continue;
+            if (JeiIngredientAdapterRegistry.get(entry.typeId()).map(adapter -> adapter.addTransferSlots(builder, entry)).orElse(false)) continue;
+            if (entry.role() != RecipeIngredientRole.INPUT || !entry.transferable()) continue;
+            IRecipeSlotBuilder slot = builder.addInputSlot(-1000, -1000);
+            addGeneric(slot, entry);
+        }
+    }
+
+    private static void addActualItem(IRecipeSlotBuilder slot, MachineRecipeDisplay.ItemInputDisplay item) {
+        List<ItemStack> stacks = item.stacks();
+        if (stacks.isEmpty() && item.ingredient() != null) {
+            slot.addIngredients(item.ingredient());
+        } else {
+            slot.addItemStacks(stacks);
+        }
+    }
+
+    private static void addItem(IRecipeSlotBuilder jeiSlot, MachineRecipeDisplay recipe,
+            MachineRecipeLayout.EntryPlan entry, boolean input) {
+        if (input) {
+            MachineRecipeDisplay.ItemInputDisplay item = recipe.itemInputs().get(entry.index());
+            String overlayText = inputOverlayText(item.consumeChance(), selectedLanguage());
+            setItemOverlay(jeiSlot, overlayText, itemQuantityText(item.count()));
+            jeiSlot.addRichTooltipCallback((view, tooltip) -> appendInputTooltip(tooltip, item));
+            List<ItemStack> stacks = item.stacks().stream().map(MachineRecipeCategory::jeiItemStack).toList();
+            if (stacks.isEmpty() && item.ingredient() != null) {
+                jeiSlot.addIngredients(item.ingredient());
+            } else {
+                jeiSlot.addItemStacks(stacks);
+            }
+        } else {
+            MachineRecipeDisplay.ItemOutputDisplay output = recipe.itemOutputs().get(entry.index());
+            ItemStack stack = output.stack();
+            String overlayText = outputOverlayText(recipe, output.chance());
+            String count = itemQuantityText(stack.getCount());
+            if (MachineRecipeDisplay.VEIN_PAGES && count.isEmpty() && MiningJei.ore(recipe.recipeId())
+                    && ExcavatorChanceOverlay.tooWide(overlayText)) {
+                jeiSlot.setOverlay(new ExcavatorChanceOverlay(overlayText), 0, 0);
+            } else {
+                setItemOverlay(jeiSlot, overlayText, count);
+            }
+            jeiSlot.addRichTooltipCallback((view, tooltip) -> appendOutputTooltip(tooltip, output));
+            jeiSlot.addItemStack(jeiItemStack(stack));
+        }
+    }
+
+    static ItemStack jeiItemStack(ItemStack stack) {
+        return stack.copyWithCount(1);
+    }
+
+    static String describeAddedItemStack(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) return "<empty>";
+        String itemId = stack.getItem().builtInRegistryHolder().getRegisteredName();
+        String components = stack.getComponents().keySet().stream()
+                .map(type -> type + "=" + stack.get(type))
+                .collect(Collectors.joining(", ", "[", "]"));
+        String patch = stack.getComponentsPatch().entrySet().stream()
+                .map(entry -> entry.getKey() + "=" + entry.getValue())
+                .collect(Collectors.joining(", ", "[", "]"));
+        return itemId + " x" + stack.getCount()
+                + " name=" + stack.getHoverName().getString()
+                + " components=" + components
+                + " patch=" + patch;
+    }
+
+    private static void addFluid(IRecipeSlotBuilder jeiSlot, MachineRecipeDisplay recipe,
+            MachineRecipeLayout.EntryPlan entry, JeiDisplayEntry display, boolean input) {
+        if (input) {
+            MachineRecipeDisplay.FluidInputDisplay fluidDisplay = recipe.fluidInputs().get(entry.index());
+            if (!(display.ingredient() instanceof FluidStack fluid) || fluid.isEmpty()) return;
+            setItemOverlay(jeiSlot, inputOverlayText(fluidDisplay.consumeChance(), selectedLanguage()),
+                    fluidQuantityText(fluidDisplay.amount()));
+            jeiSlot.setCustomRenderer(NeoForgeTypes.FLUID_STACK, FULL_FLUID_RENDERER)
+                    .addFluidStack(fluid.getFluid(), FLUID_SLOT_CAPACITY, fluid.getComponentsPatch());
+            jeiSlot.addRichTooltipCallback((view, tooltip) -> {
+                appendFluidQuantityTooltip(tooltip, fluidDisplay.amount());
+                appendConsumeChanceTooltip(tooltip, fluidDisplay.consumeChance(), true);
+            });
+        } else {
+            var output = recipe.fluidOutputs().get(entry.index());
+            var stack = output.stack();
+            setItemOverlay(jeiSlot, outputOverlayText(recipe, output.chance()), fluidQuantityText(stack.getAmount()));
+            jeiSlot.setCustomRenderer(NeoForgeTypes.FLUID_STACK, FULL_FLUID_RENDERER)
+                    .addFluidStack(stack.getFluid(), FLUID_SLOT_CAPACITY, stack.getComponentsPatch());
+            jeiSlot.addRichTooltipCallback((view, tooltip) -> {
+                appendFluidQuantityTooltip(tooltip, stack.getAmount());
+                appendOutputChanceTooltip(tooltip, output.chance());
+            });
+        }
+    }
+
+    private static String selectedLanguage() {
+        Minecraft minecraft = Minecraft.getInstance();
+        return minecraft == null || minecraft.getLanguageManager() == null
+                ? "en_us" : minecraft.getLanguageManager().getSelected();
+    }
+
+    static void setItemOverlay(IRecipeSlotBuilder jeiSlot, String chanceText, String quantityText) {
+        if (!chanceText.isEmpty() || !quantityText.isEmpty()) {
+            jeiSlot.setOverlay(new JeiSlotOverlayDrawable(chanceText, quantityText), ITEM_OVERLAY_X, ITEM_OVERLAY_Y);
+        }
+    }
+
+    private static void setQuantityOverlay(IRecipeSlotBuilder jeiSlot, String quantityText) {
+        if (!quantityText.isEmpty()) {
+            jeiSlot.setOverlay(new JeiSlotOverlayDrawable("", quantityText), ITEM_OVERLAY_X, ITEM_OVERLAY_Y);
+        }
+    }
+
+    static String itemQuantityText(long count) {
+        return count > 1 ? ReadableNumber.formatForSlot(count, 0, "") : "";
+    }
+
+    static String fluidQuantityText(int amount) {
+        return amount <= 10
+                ? ReadableNumber.formatForSlot(amount, 0, "mB")
+                : ReadableNumber.formatForSlot(amount, 3, "B");
+    }
+
+    static String chemicalQuantityText(long amount) {
+        return ReadableNumber.formatForSlot(amount, 3, "B");
+    }
+
+    static List<Component> fluidTooltip(FluidStack fluid) {
+        return List.of(fluid.getHoverName());
+    }
+
+    static String itemTooltipQuantity(int count) {
+        return count > 1 ? ReadableNumber.formatExact(count) : "";
+    }
+
+    static String fluidTooltipQuantity(int amount) {
+        return amount <= 10
+                ? ReadableNumber.formatExact(amount) + "mB"
+                : fluidBucketText(amount, 3);
+    }
+
+    static String chemicalTooltipQuantity(long amount) {
+        return BigDecimal.valueOf(amount, 3)
+                .setScale(3, RoundingMode.DOWN)
+                .stripTrailingZeros()
+                .toPlainString() + "B";
+    }
+
+    private static String fluidBucketText(int amount, int decimalPlaces) {
+        return BigDecimal.valueOf(amount, 3)
+                .setScale(decimalPlaces, RoundingMode.DOWN)
+                .stripTrailingZeros()
+                .toPlainString() + "B";
+    }
+
+    private static void appendInputTooltip(ITooltipBuilder tooltip, MachineRecipeDisplay.ItemInputDisplay item) {
+        String quantity = itemTooltipQuantity(item.count());
+        if (!quantity.isEmpty()) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.item_count", quantity));
+        }
+        if (item.consumeChance() == 0F) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.keep"));
+        } else if (item.consumeChance() < 1F) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.consume_chance",
+                    Math.round(item.consumeChance() * 100F) + "%"));
+        }
+        if (item.hasUnexportedComponentConstraints()) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.component_constraints"));
+        }
+    }
+
+    private static void appendOutputTooltip(ITooltipBuilder tooltip, MachineRecipeDisplay.ItemOutputDisplay output) {
+        String quantity = itemTooltipQuantity(output.stack().getCount());
+        if (!quantity.isEmpty()) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.item_count", quantity));
+        }
+        appendOutputChanceTooltip(tooltip, output.chance());
+    }
+
+    private static void appendOutputChanceTooltip(ITooltipBuilder tooltip, float chance) {
+        if (chance < 1F) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.output_chance",
+                    Math.round(chance * 100F) + "%"));
+        }
+    }
+
+    private static void appendFluidQuantityTooltip(ITooltipBuilder tooltip, int amount) {
+        String quantity = fluidTooltipQuantity(amount);
+        if (!quantity.isEmpty()) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.fluid_amount", quantity));
+        }
+    }
+
+    static void appendConsumeChanceTooltip(ITooltipBuilder tooltip, float consumeChance, boolean input) {
+        if (!input) return;
+        if (consumeChance == 0F) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.keep"));
+        } else if (consumeChance < 1F) {
+            tooltip.add(Component.translatable("jei.mmcr.machine_recipe.consume_chance",
+                    Math.round(consumeChance * 100F) + "%"));
+        }
+    }
+
+    private static Optional<Component> smartInterfaceTooltip(MachineRecipeDisplay recipe, MachineRecipeLayout layout,
+            double mouseX, double mouseY) {
+        if (mouseX < layout.durationTextX()) return Optional.empty();
+        int y = layout.smartInterfaceTextY(recipe);
+        for (MachineRecipeDisplay.SmartInterfaceDisplay smartInterface : recipe.smartInterfaceInputs()) {
+            if (mouseY >= y && mouseY < y + TEXT_LINE_SPACING) return Optional.of(smartInterface.tooltip());
+            y += SMART_INTERFACE_LINE_SPACING;
+        }
+        for (MachineRecipeDisplay.SmartInterfaceDisplay smartInterface : recipe.smartInterfaceOutputs()) {
+            if (mouseY >= y && mouseY < y + TEXT_LINE_SPACING) return Optional.of(smartInterface.tooltip());
+            y += SMART_INTERFACE_LINE_SPACING;
+        }
+        return Optional.empty();
+    }
+
+    static Optional<Component> lightningTooltip(MachineRecipeDisplay recipe, MachineRecipeLayout layout,
+                                               double mouseX, double mouseY) {
+        if (mouseX < layout.durationTextX() || mouseX >= MachineRecipeLayout.CATEGORY_WIDTH - layout.durationTextX()) {
+            return Optional.empty();
+        }
+        int y = layout.lightningTextY(recipe);
+        for (LightningRequirement lightning : LightningJeiDisplay.requirements(recipe)) {
+            if (mouseY >= y && mouseY < y + TEXT_LINE_SPACING && !lightning.io().isInput()) {
+                return Optional.of(Component.translatable("jei.mmcr.machine_recipe.output_chance",
+                        Math.round(lightning.chance() * 100F) + "%"));
+            }
+            y += TEXT_LINE_SPACING;
+        }
+        return Optional.empty();
+    }
+
+    static boolean appendAirTooltip(ITooltipBuilder tooltip, MachineRecipeDisplay recipe, MachineRecipeLayout layout,
+                                    double mouseX, double mouseY) {
+        if (mouseX < layout.durationTextX() || mouseX >= MachineRecipeLayout.CATEGORY_WIDTH - layout.durationTextX()) return false;
+        int y = layout.airTextY(recipe);
+        for (MachineRecipeDisplay.AirDisplay air : recipe.airInputs()) {
+            if (mouseY >= y && mouseY < y + TEXT_LINE_SPACING) {
+                tooltip.addAll(air.tooltip(true));
+                return true;
+            }
+            y += TEXT_LINE_SPACING;
+        }
+        for (MachineRecipeDisplay.AirDisplay air : recipe.airOutputs()) {
+            if (mouseY >= y && mouseY < y + TEXT_LINE_SPACING) {
+                tooltip.addAll(air.tooltip(false));
+                return true;
+            }
+            y += TEXT_LINE_SPACING;
+        }
+        return false;
+    }
+
+}

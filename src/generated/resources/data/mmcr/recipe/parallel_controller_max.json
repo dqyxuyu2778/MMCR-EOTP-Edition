@@ -1,0 +1,27 @@
+{
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:storage_blocks/redstone"
+    },
+    "B": {
+      "item": "mmcr:parallel_controller_fantasy"
+    },
+    "C": {
+      "tag": "c:ingots/netherite"
+    },
+    "D": {
+      "item": "mmcr:basic_casing"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "BDB",
+    "ACA"
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:parallel_controller_max"
+  }
+}

@@ -1,0 +1,12 @@
+cn.howxu.mmcr.compat.jei.EnergyDetails
+cn.howxu.mmcr.compat.jei.SmartInterfaceDetails
+cn.howxu.mmcr.compat.create.client.StressDetails
+cn.howxu.mmcr.compat.pneumaticcraft.client.AirDetails
+cn.howxu.mmcr.compat.mekanism.client.HeatDetails
+cn.howxu.mmcr.compat.ae2lt.client.LightningDetails
+dev.mmcrextra.integration.client.jei.ExtraRecipeMetadata
+dev.eotp.edition.integration.refiner.client.RefinerDetails
+dev.eotp.edition.integration.excavator.client.ExcavatorDetails
+dev.eotp.edition.integration.mining.client.ReservoirDrillDetails
+dev.eotp.edition.integration.trinity.client.TrinityTurretDetails
+dev.eotp.edition.integration.stone.client.StoneDetails

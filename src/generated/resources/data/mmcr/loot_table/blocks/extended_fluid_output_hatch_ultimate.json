@@ -1,0 +1,21 @@
+{
+  "type": "minecraft:block",
+  "pools": [
+    {
+      "bonus_rolls": 0.0,
+      "conditions": [
+        {
+          "condition": "minecraft:survives_explosion"
+        }
+      ],
+      "entries": [
+        {
+          "type": "minecraft:item",
+          "name": "mmcr:extended_fluid_output_hatch_ultimate"
+        }
+      ],
+      "rolls": 1.0
+    }
+  ],
+  "random_sequence": "mmcr:blocks/extended_fluid_output_hatch_ultimate"
+}

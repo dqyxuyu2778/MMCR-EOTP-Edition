@@ -1,0 +1,19 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mmcr:upgrade_bus_elite"
+    },
+    {
+      "item": "mmcr:modularium"
+    },
+    {
+      "tag": "c:nether_stars"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:upgrade_bus_super"
+  }
+}

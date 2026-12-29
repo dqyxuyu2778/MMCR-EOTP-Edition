@@ -1,0 +1,5 @@
+{
+    "variants": {
+        "": { "model": "mmcr:block/basic_casing_ctm" }
+    }
+}

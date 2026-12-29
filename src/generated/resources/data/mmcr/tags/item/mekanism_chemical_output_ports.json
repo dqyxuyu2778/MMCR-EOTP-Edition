@@ -1,0 +1,44 @@
+{
+  "values": [
+    {
+      "id": "mmcr:ae2_me_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_async_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:ae2_me_pattern_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_oversize_output_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:eae_me_extended_pattern_interface",
+      "required": false
+    },
+    {
+      "id": "mmcr:chemical_output_hatch_basic",
+      "required": false
+    },
+    {
+      "id": "mmcr:chemical_output_hatch_advanced",
+      "required": false
+    },
+    {
+      "id": "mmcr:chemical_output_hatch_elite",
+      "required": false
+    },
+    {
+      "id": "mmcr:chemical_output_hatch_ultimate",
+      "required": false
+    }
+  ]
+}

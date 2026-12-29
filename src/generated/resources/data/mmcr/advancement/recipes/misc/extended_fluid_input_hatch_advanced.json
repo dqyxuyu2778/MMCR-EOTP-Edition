@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_extended_fluid_input_hatch_advanced": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:extended_fluid_input_hatch_advanced"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:extended_fluid_input_hatch_advanced"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_extended_fluid_input_hatch_advanced"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:extended_fluid_input_hatch_advanced"
+    ]
+  }
+}

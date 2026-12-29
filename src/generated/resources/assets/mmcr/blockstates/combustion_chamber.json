@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "mmcr:block/basic_casing_ctm"
+      }
+    },
+    {
+      "apply": {
+        "model": "mmcr:block/decoration/combustion_chamber"
+      },
+      "when": {
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "mmcr:block/decoration/combustion_chamber_active"
+      },
+      "when": {
+        "lit": "true"
+      }
+    }
+  ]
+}

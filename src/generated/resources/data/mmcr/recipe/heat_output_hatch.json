@@ -1,0 +1,30 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "mekanism"
+    }
+  ],
+  "type": "minecraft:crafting_shaped",
+  "category": "misc",
+  "key": {
+    "A": {
+      "tag": "c:ingots/copper"
+    },
+    "B": {
+      "item": "mmcr:basic_casing"
+    },
+    "C": {
+      "item": "mekanism:superheating_element"
+    }
+  },
+  "pattern": [
+    "ABA",
+    "BCB",
+    " A "
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:heat_output_hatch"
+  }
+}

@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "patchouli"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_modularium": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:modularium"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:modular_guide"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_modularium"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:modular_guide"
+    ]
+  }
+}

@@ -1,0 +1,11 @@
+{
+    "multipart": [
+        {
+            "apply": { "model": "kubejs:block/machine_coil_cupronickel_ctm" }
+        },
+        {
+            "when": { "lit": "true" },
+            "apply": { "model": "kubejs:block/machine_coil_cupronickel_bloom" }
+        }
+    ]
+}

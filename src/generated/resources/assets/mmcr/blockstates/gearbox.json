@@ -1,0 +1,25 @@
+{
+  "multipart": [
+    {
+      "apply": {
+        "model": "mmcr:block/basic_casing_ctm"
+      }
+    },
+    {
+      "apply": {
+        "model": "mmcr:block/decoration/gearbox"
+      },
+      "when": {
+        "lit": "false"
+      }
+    },
+    {
+      "apply": {
+        "model": "mmcr:block/decoration/gearbox_active"
+      },
+      "when": {
+        "lit": "true"
+      }
+    }
+  ]
+}

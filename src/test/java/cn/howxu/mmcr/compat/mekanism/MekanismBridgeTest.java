@@ -1,0 +1,73 @@
+package cn.howxu.mmcr.compat.mekanism;
+
+import cn.howxu.mmcr.MMCR;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.capability.wrappers.FluidBucketWrapper;
+import java.util.Arrays;
+import java.util.stream.Stream;
+import net.minecraft.resources.ResourceLocation;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class MekanismBridgeTest {
+    @AfterEach
+    void resetBridge() {
+        MekanismBridgeBootstrap.resetForTesting();
+    }
+
+    @Test
+    void bridge_is_inert_when_mekanism_is_not_loaded() {
+        MekanismBridge bridge = MekanismBridgeBootstrap.selectForTesting(false);
+
+        assertThat(bridge.available()).isFalse();
+        assertThat(bridge.supportsPortFamily(MMCR.id("mekanism_chemical"))).isFalse();
+        assertThat(bridge.unavailableReason()).isEqualTo(MMCR.id("mekanism_unavailable"));
+        assertThat(bridge.portKinds()).isEmpty();
+        var storage = new FluidBucketWrapper(ItemStack.EMPTY);
+        assertThat(bridge.manualFluidContainerHandler(storage)).isSameAs(storage);
+        assertThat(bridge.transferChemicalContainer(null, null, 0, true)).isZero();
+        bridge.registerRecipeTypes(MMCR.id("mekanism_chemical"), MMCR.id("mekanism_heat_temperature"),
+                MMCR.id("mekanism_heat"));
+    }
+
+    @Test
+    void bridge_contract_has_no_mekanism_typed_public_members() {
+        assertThat(Arrays.stream(MekanismBridge.class.getMethods())
+                .flatMap(method -> Stream.concat(Stream.of(method.getReturnType()),
+                        Arrays.stream(method.getParameterTypes())))
+                .map(Class::getName))
+                .noneMatch(name -> name.startsWith("mekanism."));
+    }
+
+    @Test
+    void testing_bridge_can_be_installed_and_reset() {
+        MekanismBridge testingBridge = new MekanismBridge() {
+            @Override
+            public boolean available() {
+                return true;
+            }
+
+            @Override
+            public boolean supportsPortFamily(ResourceLocation familyId) {
+                return true;
+            }
+
+            @Override
+            public ResourceLocation unavailableReason() {
+                return MMCR.id("unused");
+            }
+
+            @Override
+            public void registerRecipeTypes(ResourceLocation chemical, ResourceLocation heatTemperature, ResourceLocation heat) {
+            }
+        };
+
+        MekanismBridgeBootstrap.installForTesting(testingBridge);
+
+        assertThat(MekanismBridge.get()).isSameAs(testingBridge);
+        MekanismBridgeBootstrap.resetForTesting();
+        assertThat(MekanismBridge.get().available()).isFalse();
+    }
+}

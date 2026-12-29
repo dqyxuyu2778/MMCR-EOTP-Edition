@@ -1,0 +1,26 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "ae2"
+    },
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "extendedae"
+    }
+  ],
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    {
+      "item": "mmcr:ae2_me_input_interface"
+    },
+    {
+      "item": "extendedae:ex_interface"
+    }
+  ],
+  "result": {
+    "count": 1,
+    "id": "mmcr:eae_me_extended_input_interface"
+  }
+}

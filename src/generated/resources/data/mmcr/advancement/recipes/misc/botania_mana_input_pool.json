@@ -1,0 +1,38 @@
+{
+  "neoforge:conditions": [
+    {
+      "type": "neoforge:mod_loaded",
+      "modid": "botania"
+    }
+  ],
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_mana_pool": {
+      "conditions": {
+        "items": [
+          {
+            "items": "botania:mana_pool"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:botania_mana_input_pool"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_mana_pool"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:botania_mana_input_pool"
+    ]
+  }
+}

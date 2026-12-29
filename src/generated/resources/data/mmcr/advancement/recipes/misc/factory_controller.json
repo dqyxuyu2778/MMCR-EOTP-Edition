@@ -1,0 +1,32 @@
+{
+  "parent": "minecraft:recipes/root",
+  "criteria": {
+    "has_factory_controller": {
+      "conditions": {
+        "items": [
+          {
+            "items": "mmcr:factory_controller"
+          }
+        ]
+      },
+      "trigger": "minecraft:inventory_changed"
+    },
+    "has_the_recipe": {
+      "conditions": {
+        "recipe": "mmcr:factory_controller"
+      },
+      "trigger": "minecraft:recipe_unlocked"
+    }
+  },
+  "requirements": [
+    [
+      "has_the_recipe",
+      "has_factory_controller"
+    ]
+  ],
+  "rewards": {
+    "recipes": [
+      "mmcr:factory_controller"
+    ]
+  }
+}

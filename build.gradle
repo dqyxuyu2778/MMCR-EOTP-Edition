@@ -1,0 +1,64 @@
+plugins {
+    id 'java-library'
+    id 'net.neoforged.gradle.userdev' version '7.1.38'
+}
+
+version = mod_version
+group = mod_group_id
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(java_version as int)
+
+tasks.withType(Javadoc).configureEach {
+    options.addStringOption('Xdoclint:none', '-quiet')
+}
+
+sourceSets {
+    gametest {
+        java.srcDirs = ['src/gametest/java']
+        resources.srcDirs = ['src/gametest/resources']
+        compileClasspath = sourceSets.main.compileClasspath + compileClasspath + sourceSets.main.output
+        runtimeClasspath += output + sourceSets.main.output
+    }
+}
+
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+    gametestImplementation.extendsFrom implementation, api
+    gametestCompileOnly.extendsFrom compileOnly
+    gametestRuntimeOnly.extendsFrom runtimeOnly, localRuntime
+}
+
+apply from: "$rootDir/gradle/scripts/jars.gradle"
+apply from: "$rootDir/gradle/scripts/repositories.gradle"
+apply from: "$rootDir/gradle/compile-inputs.gradle"
+apply from: "$rootDir/gradle/scripts/dependencies.gradle"
+apply from: "$rootDir/gradle/scripts/resources.gradle"
+apply from: "$rootDir/gradle/scripts/api-tests.gradle"
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.compilerArgs << "-parameters"
+}
+
+tasks.named('jar', Jar) {
+    archiveClassifier = 'code'
+    exclude('assets/mmcr_test/**')
+    exclude('.cache/**')
+    exclude('org/**')
+    from('LICENSE', 'NOTICE', 'THIRD_PARTY_NOTICES.md')
+    from('LICENSES') { into 'LICENSES' }
+    manifest.attributes('Implementation-Title': 'MMCR EOTP Edition (unofficial)',
+            'Implementation-Version': project.version.toString(),
+            'MMCR-Upstream': '6d71046e437753f24177f623f5ce4b61865dd6d9')
+}
+
+base { archivesName = 'mmcr-eotp-edition-neoforge-mc' + minecraft_version }
+tasks.named('processResources', ProcessResources) {
+    from('src/main/resources/assets/ae2/screens/eotp_core/me_port.json') {
+        into 'assets/ae2/screens/mmcr_extra'
+    }
+}
+tasks.withType(Jar).configureEach {
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}

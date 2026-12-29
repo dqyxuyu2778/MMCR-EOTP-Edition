@@ -1,0 +1,17 @@
+{
+  "required": false,
+  "minVersion": "0.8",
+  "package": "cn.howxu.mmcr.mixin.compat.jei",
+  "compatibilityLevel": "JAVA_21",
+  "client": [
+    "RecipeLayoutAccessor",
+    "JeiRecipeManagerMixin",
+    "JeiRecipeBookmarkElementMixin",
+    "JeiRecipeGuiLogicMixin",
+    "JeiPageLayoutListMixin",
+    "JeiRecipesGuiMixin"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}
